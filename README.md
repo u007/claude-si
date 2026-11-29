@@ -15,6 +15,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `frontend-standards` | `frontend-standards/` | SessionStart: use the present UI library, semantic HTML, UX care. |
 | `lean-changes` | `lean-changes/` | SessionStart: smallest complete change, reuse existing helpers and libraries first, no unrequested abstractions. |
 | `review-changes` | `review-changes/` | `/review-changes` command: deep review through the `code-reviewer` subagent, then issue-by-issue resolution. |
+| `decisions` | `decisions/` | SessionStart: size the effort to the decision, user's wish first. Adds `decisions:decide` skill: Skeptic, Visionary, Operator seats plus a Chair, with a per-project profile, personas and decision log. |
 
 ## Installation
 

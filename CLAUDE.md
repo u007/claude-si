@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding eleven plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding twelve plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -28,7 +28,7 @@ python3 context-status/bin/test_context_statusline.py ModelSegment.test_shows_mo
 # Validate marketplace + every plugin manifest (exit 1 on errors; add --strict for CI)
 claude plugin validate .
 
-# rule-pack plugins (communication-style, working-principles, code-quality, git-safety, frontend-standards, lean-changes)
+# rule-pack plugins (communication-style, working-principles, code-quality, git-safety, frontend-standards, lean-changes) and decisions
 python3 tests/test_rule_plugins.py
 
 # finish-check script (read-only, no network)
@@ -98,6 +98,13 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - One file, `commands/review-changes.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
 - It is a command, not a skill, so ocode loads it too (ocode loads plugin `commands/*.md`). ocode substitutes `$ARGUMENTS` like its own `{{args}}`; an older ocode build drops the argument.
 - Its lean checks (Phase 3, DRY section, Evidence Standard) state the review side of the `lean-changes` rules. When one changes, check the other.
+
+### decisions: decision council
+
+- Same SessionStart hook as the rule packs (`cat rules.md`, matcher `startup|clear|compact`), so `tests/test_rule_plugins.py` covers it. `rules.md` is the short always-on rule; the full workflow is the `decisions:decide` skill.
+- Three read-only agents with no `model:` line, so they inherit the session model in Claude Code and in ocode: `seat` (one generic seat; the brief names the role `skeptic`, `visionary`, `operator` or `persona`), `chair`, `profile-scout`. Do not split `seat` into one agent per role: the roles differ by one paragraph.
+- Agents never write. The main agent writes the project files under `.decisions/` (`profile.md`, `personas/<slug>.md`, `log.md`). A subagent cannot ask the user, so `profile-scout` returns questions and the main agent asks them.
+- Three rules hold the design together; keep them in step across `rules.md`, the skill and both agent prompts: the user's stated wish outranks every seat (a concern is raised once, never a veto), effort is sized to the decision (when unsure, one level down; one council round only), and the Chair picks only from the options offered.
 
 ## Conventions specific to this repo
 

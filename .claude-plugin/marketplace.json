@@ -68,6 +68,12 @@
       "source": "./review-changes",
       "version": "0.1.1",
       "description": "Deep review of the active change set via the code-reviewer subagent, then issue-by-issue resolution with the user. Covers correctness, contracts, security, production gotchas, tests, DRY and lean code."
+    },
+    {
+      "name": "decisions",
+      "source": "./decisions",
+      "version": "0.1.0",
+      "description": "Decision council sized to the decision: just decide, a quick pass, or Skeptic, Visionary and Operator seats with a Chair. The user's stated wish comes first. Keeps a per-project profile, stakeholder personas and a decision log."
     }
   ]
 }
