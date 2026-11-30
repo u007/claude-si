@@ -1,0 +1,6 @@
+{
+  "name": "migration-guard",
+  "version": "0.1.0",
+  "author": { "name": "james" },
+  "description": "Drizzle and Prisma migration safety: blocks edits, renames and deletes of committed migration files (add a new migration instead) and asks before direct database schema changes such as db push."
+}

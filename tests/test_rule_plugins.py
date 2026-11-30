@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
-PLUGINS = ["communication-style", "working-principles", "code-quality", "git-safety", "frontend-standards", "lean-changes", "decisions"]
+PLUGINS = ["communication-style", "working-principles", "code-quality", "git-safety", "frontend-standards", "lean-changes", "decisions", "migration-guard"]
 
 
 RULES_FILE = {"communication-style": "standard.md"}
@@ -50,6 +50,7 @@ class RulePlugins(unittest.TestCase):
             "frontend-standards": "Library discipline",
             "lean-changes": "Consistency beats a second way",
             "decisions": "go one level down",
+            "migration-guard": "Never edit, overwrite, rename or delete a committed migration file",
         }
         for name, needle in expect.items():
             self.assertIn(needle, (ROOT / name / RULES_FILE.get(name, "rules.md")).read_text())

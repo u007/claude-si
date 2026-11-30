@@ -1,7 +1,7 @@
 {
   "name": "claude-si",
   "owner": { "name": "james" },
-  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions.",
+  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions, Drizzle/Prisma migration safety.",
   "plugins": [
     {
       "name": "context-status",
@@ -80,6 +80,12 @@
       "source": "./ocode-peers",
       "version": "0.1.0",
       "description": "Sees live ocode sessions on the same project, including its git worktrees. Ask them a read-only question, queue a message as an external agent, wait for them, or stop, pause and resume them. Needs ocode with `ocode session ls`."
+    },
+    {
+      "name": "migration-guard",
+      "source": "./migration-guard",
+      "version": "0.1.0",
+      "description": "Drizzle and Prisma migration safety: blocks edits, renames and deletes of committed migration files (add a new migration instead) and asks before direct database schema changes such as db push."
     }
   ]
 }

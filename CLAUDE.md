@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding thirteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding fourteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -36,6 +36,9 @@ python3 tests/test_finish_check.py
 
 # ocode-peers hook and manifests (stub ocode on PATH, no real ocode needed)
 python3 tests/test_ocode_peers.py
+
+# migration-guard hook (needs git; temp repos only)
+python3 migration-guard/scripts/test_migration_guard.py
 
 # jev-guard tests (judge is stubbed, no network)
 python3 jev-guard/scripts/test_content_guard.py
@@ -115,6 +118,15 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - "Same project" is the git common dir, so a checkout and its linked worktrees match. Non-repo dirs match by path.
 - `scripts/announce.sh` is the SessionStart hook (`startup|clear|compact`). It reads no stdin and uses `CLAUDE_PROJECT_DIR`, which both Claude Code and ocode set, so it runs under ocode too. It prints nothing when no session is live. A missing `ocode` or `CLAUDE_PROJECT_DIR` exits non-zero, never silently.
 - Trust rules, kept in step between `SKILL.md` and ocode: `ask` is read-only (ocode enforces a read/search tool allowlist); `tell` is a user turn marked `[external-agent:<name>]`; peers never answer a session's permission prompts or questions; pause takes effect after the current turn and a human message resumes.
+
+### migration-guard: append-only Drizzle/Prisma migrations
+
+- SessionStart prints `rules.md` (same `cat` hook as the rule packs, so `tests/test_rule_plugins.py` covers it). PreToolUse on `Edit|MultiEdit|Write|Bash|mcp__.*` runs `scripts/migration_guard.py`.
+- A migration file is found by markers, not fixed paths: Drizzle `.sql` next to `meta/_journal.json` (plus journal and snapshots), Drizzle v1 `<ts>_x/migration.sql` + `snapshot.json`, Prisma `migration.sql` whose grandparent holds `migration_lock.toml`.
+- "Existing" means in git `HEAD`, so a migration generated in this change (`drizzle-kit generate --custom`, `prisma migrate dev --create-only`) can still be filled in. Outside git, every existing migration file is protected.
+- Deny for edits, overwrites, renames and deletes (incl. `drizzle-kit drop`); `ask` for direct database changes (`drizzle-kit push`, `prisma db push|execute`, `prisma migrate reset|resolve`, write SQL through `psql`/`mysql`/`sqlite3`, also inside `docker compose exec`, write SQL sent to a database MCP tool, and `package.json` scripts and `sh -c` strings up to 3 levels deep). The deny reason names the right generate command, because a hand-made Drizzle `.sql` without a journal entry never runs.
+- Fails closed: unreadable hook input or a git error exits 2, which blocks the call. Command text that shlex cannot parse (unbalanced quotes) and a broken `package.json` do not block: the first gets a looser word split, the second counts as no scripts. Comments and here-document bodies are stripped before parsing. Commit status comes from one `git ls-tree -r` per tree, so `rm -rf` on hundreds of migrations stays inside the 15s hook timeout. Limits are in the `shortcut:` comment and README.
+- ocode runs plugin PostToolUse, UserPromptSubmit and SubagentStart hooks but not PreToolUse (ocode repo, `internal/agent/plugin_hooks.go`), so under ocode only `rules.md` applies and the fail-closed exit never fires there.
 
 ## Conventions specific to this repo
 
