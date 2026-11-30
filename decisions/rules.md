@@ -10,3 +10,4 @@ When a choice comes up during work, size the effort to the decision. Do not stop
    - **Full council:** hard to undo, or it changes scope, architecture or priorities. Use the `decisions:decide` skill.
 4. **When unsure of the level, go one level down.**
 5. **Always confirm with the user once, then proceed:** irreversible or destructive actions, security, spending money.
+6. **Keep the record lean.** Log the options and the recommendation; a council also logs each seat's vote with a one-line reason. A concern is not a veto.

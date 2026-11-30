@@ -72,7 +72,7 @@
     {
       "name": "decisions",
       "source": "./decisions",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Decision council sized to the decision: just decide, a quick pass, or Skeptic, Visionary and Operator seats with a Chair. The user's stated wish comes first. Keeps a per-project profile, stakeholder personas and a decision log."
     },
     {

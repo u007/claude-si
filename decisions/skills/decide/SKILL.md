@@ -35,7 +35,7 @@ When unsure, go one level down. A wrong reversible choice is cheap to fix.
 
 ## 3. Quick pass
 
-Do this yourself, with no subagent. Read `.decisions/profile.md` if it exists. Write three lines: the pick, the main risk with its mitigation, the first step. Then go to step 5.
+Do this yourself, with no subagent. Read `.decisions/profile.md` if it exists. Write four lines: the options, the pick with a one-line why, the main risk with its mitigation, the first step. Then go to step 5.
 
 ## 4. Full council
 
@@ -44,20 +44,36 @@ One round only. Seats never see each other's answers, and the council never runs
 0. Before dispatching, note the option you would pick yourself. It goes in the log as `Own pick`, and it is the only measure of whether the council earns its cost.
 1. Dispatch three `decisions:seat` agents in one message so they run in parallel. Each brief holds: the role (`skeptic`, `visionary` or `operator`), the decision sentence, the options, the known facts, and the absolute project root.
 2. If the decision touches a user group, add at most two persona seats: `decisions:seat` with `role: persona` and the persona file path. Pick personas by the `decides:` line in each file. If no persona covers the group and a profile exists, write a new persona file first (see "Personas").
-3. Skip the Chair only when the Skeptic and the Operator both returned, every seat picked the same option, none reported a missing fact, and the Skeptic's risk names a mitigation. Then take that pick, the Skeptic's risk and the Operator's first step. Otherwise dispatch `decisions:chair` with the decision, the options, every seat's answer verbatim, and the project root.
-4. Time cap: if a seat has not returned after about two minutes, continue without it. If the Chair has not returned, take the Operator's pick, the Skeptic's risk and the Operator's first step. If the Operator or the Skeptic is also missing, send the decision to the user with the picks that did return.
+3. Skip the Chair only when the Skeptic and the Operator both returned, every seat picked the same option, none reported a missing fact, and the Skeptic's risk names a mitigation. Then take that pick, the Skeptic's risk and the Operator's first step. Otherwise dispatch `decisions:chair` with the decision, the options, every seat's answer verbatim, and the project root. Keep each seat's `Pick` and one-line `Reason` in both paths; step 6 records them. When the Chair runs, its `Why` becomes the `Recommendation`; otherwise the agreed pick plus its one-line reason does.
+4. Time cap: if a seat has not returned after about two minutes, continue without it. If the Chair has not returned, take the Operator's pick, the Skeptic's risk and the Operator's first step; the Operator's `Reason`, shortened to 12 words, becomes the `Recommendation`. If the Operator or the Skeptic is also missing, send the decision to the user with the picks that did return.
 
 Do not research before or during the council. Seats work from the brief, the profile and the log. A seat that lacks a fact says so. If that fact changes the pick, the Chair sends the decision to the user.
 
 ## 5. Act on the result
 
-Send the decision to the user, with the recommendation attached, when any of these holds:
+Send the decision to the user, with the recommendation attached when one exists, when any of these holds:
 
 - The Chair says `send to user`.
 - A seat reported a missing fact that changes the pick (the Chair decides this).
 - The pick is irreversible or destructive, touches security, or spends money. Ask for confirmation once, then proceed.
 
-Otherwise act on the pick, starting with the smallest reversible step. Tell the user in one or two lines what was decided and why.
+Otherwise act on the pick, starting with the smallest reversible step.
+
+Tell the user what was decided in at most five lines. Do not show only the result:
+
+```
+Options: <a> / <b> / <c>
+Recommendation: <pick> — <one-line why>
+Debate: skeptic <pick> (<reason, 12 words or fewer>) · visionary <pick> (<reason>) · operator <pick> (<reason>)
+Risk: <risk and its mitigation>
+First step: <smallest reversible step>
+```
+
+- A quick pass omits `Debate` and keeps the other four lines.
+- Write one line per seat. Never paste the full seat answer; shorten each `Reason` to 12 words or fewer.
+- A seat that did not answer is `<role>: no answer`. Do not drop it silently.
+- Name persona seats by their slug.
+- A concern is not a veto. If the user's wish carries a real risk, recommend it with the mitigation.
 
 If you raise a concern about something the user wants, raise it once. If the user insists, build it. Record the preference in `.decisions/profile.md` under `## Stated preferences` so it is not raised again.
 
@@ -69,6 +85,12 @@ Append to `.decisions/log.md` for quick-pass and council decisions, and for user
 ## <YYYY-MM-DD> <decision in one line>
 - Level: quick | council | user-stated
 - Options: <a> / <b> / <c>
+- Recommendation: <pick> — <one-line why>
+- Debate:
+  - skeptic: <pick> — <reason, 12 words or fewer>
+  - visionary: <pick> — <reason, 12 words or fewer>
+  - operator: <pick> — <reason, 12 words or fewer>
+  - persona <slug>: <pick> — <reason> (only when a persona seat ran)
 - Picked: <option> (by: agent | council | user)
 - Risk: <biggest risk and its mitigation>
 - First step: <smallest reversible step>
@@ -76,6 +98,12 @@ Append to `.decisions/log.md` for quick-pass and council decisions, and for user
 - Own pick: <option you noted before the council> (council entries only)
 - User verdict: <kept | overrode to <option>> (add later, when the user reacts)
 ```
+
+- A quick pass records `Recommendation` but no `Debate` lines.
+- A `user-stated` entry has no `Debate` lines. It records `Recommendation` only when a concern was raised.
+- When the Chair says `send to user`, record `Recommendation: none, sent to user`.
+- `Recommendation` is the council's or agent's advice. `Picked` is what was done; it differs only when the user overrode the advice.
+- Keep each `Debate` line to one seat and its shortened reason. Never paste the full seat answer. A seat that did not answer is `<role>: no answer`.
 
 ## Is the council worth its cost?
 

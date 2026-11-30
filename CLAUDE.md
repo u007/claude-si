@@ -111,6 +111,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Three read-only agents with no `model:` line, so they inherit the session model in Claude Code and in ocode: `seat` (one generic seat; the brief names the role `skeptic`, `visionary`, `operator` or `persona`), `chair`, `profile-scout`. Do not split `seat` into one agent per role: the roles differ by one paragraph.
 - Agents never write. The main agent writes the project files under `.decisions/` (`profile.md`, `personas/<slug>.md`, `log.md`). A subagent cannot ask the user, so `profile-scout` returns questions and the main agent asks them.
 - Three rules hold the design together; keep them in step across `rules.md`, the skill and both agent prompts: the user's stated wish outranks every seat (a concern is raised once, never a veto), effort is sized to the decision (when unsure, one level down; one council round only), and the Chair picks only from the options offered.
+- The record stays lean: a council entry keeps the options, the recommendation, every seat's vote with a one-line reason, the risk and the first step. The user sees the same five-line summary, not only the pick.
 
 ### ocode-peers: live ocode sessions as peers
 
