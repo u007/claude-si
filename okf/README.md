@@ -17,7 +17,7 @@ In ocode, the okf:context and okf:context-writer agents are eligible for the con
 ## Install
 
 ```sh
-claude plugin marketplace add u007/claude-plugins
+claude plugin marketplace add u007/claude-si
 claude plugin install okf@claude-si
 ```
 

@@ -24,3 +24,11 @@ func Reminder(projectDir string) (string, bool, error) {
 	}
 	return ReminderText, true, nil
 }
+
+// pathsFromExecutable resolves the running binary's location and the plugin
+// launcher. The binary sits at <root>/bin/<os>/<arch>/okf[.exe] and the
+// launcher at <root>/scripts/okf.cmd.
+func pathsFromExecutable(exe string) (binary, launcher string) {
+	root := filepath.Dir(filepath.Dir(filepath.Dir(filepath.Dir(exe))))
+	return exe, filepath.Join(root, "scripts", "okf.cmd")
+}

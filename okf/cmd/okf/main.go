@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/u007/claude-plugins/okf/internal/okf"
+	"github.com/u007/claude-si/okf/internal/okf"
 )
 
 func main() {

@@ -56,7 +56,7 @@ deprecated_reason: why   # only when deprecated
 `type` is required. A doc without this frontmatter is non-conforming: it stays in the bundle, gets listed under Unclassified, and should be annotated. Keep unknown frontmatter keys when you rewrite a doc.
 
 ## 4. Log and index (keep both in sync after every change)
-Never edit `docs/log.md` or `docs/index.md` by hand. After each doc change, run the bundled launcher (`scripts/okf.cmd` in the plugin root, which is `<skill-base-dir>/../../` from this skill's base directory; it starts the okf binary for your platform):
+Never edit `docs/log.md` or `docs/index.md` by hand. After each doc change, run the bundled launcher (`scripts/okf.cmd` in the plugin root, which is `<skill-base-dir>/../../` from this skill's base directory). It selects and starts the okf binary at `bin/<os>/<arch>/okf` (`okf.exe` on Windows) for your platform:
 ```
 "<skill-base-dir>/../../scripts/okf.cmd" docs log <Creation|Update|Deprecation|Deletion> <bundle-relative-path> "<one-sentence summary>"
 ```

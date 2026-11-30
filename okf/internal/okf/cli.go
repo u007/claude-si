@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"time"
 )
 
@@ -54,6 +55,13 @@ func runReminder(stdout, stderr io.Writer) int {
 	}
 	if found {
 		fmt.Fprintln(stdout, text)
+		exe, err := os.Executable()
+		if err != nil {
+			fmt.Fprintf(stderr, "okf: cannot determine executable path: %v\n", err)
+			return 1
+		}
+		binary, launcher := pathsFromExecutable(filepath.Clean(exe))
+		fmt.Fprintf(stdout, "okf binary: %s; run okf commands through the launcher at %s.\n", binary, launcher)
 	}
 	return 0
 }

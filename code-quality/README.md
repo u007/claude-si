@@ -7,7 +7,7 @@ SessionStart hook (`startup|clear|compact`, not `resume`) prints `rules.md` as s
 Install:
 
 ```
-/plugin install code-quality --marketplace u007/claude-plugins
+/plugin install code-quality --marketplace u007/claude-si
 ```
 
 ## Finish check

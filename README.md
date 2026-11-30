@@ -23,20 +23,20 @@ Personal Claude Code plugin marketplace (`claude-si`).
 
 ### 1. Add the marketplace
 
-The marketplace is named `claude-si`. The GitHub repository is still named `claude-plugins`, so the URLs below use that name.
+The marketplace is named `claude-si`, and the GitHub repository is [u007/claude-si](https://github.com/u007/claude-si). Older `u007/claude-plugins` URLs redirect to it.
 
 From GitHub, in a terminal:
 
 ```sh
-claude plugin marketplace add https://github.com/u007/claude-plugins
+claude plugin marketplace add https://github.com/u007/claude-si
 # or the short form:
-claude plugin marketplace add u007/claude-plugins
+claude plugin marketplace add u007/claude-si
 ```
 
 Or inside a Claude Code session:
 
 ```
-/plugin marketplace add u007/claude-plugins
+/plugin marketplace add u007/claude-si
 ```
 
 Check it was added:
@@ -48,7 +48,7 @@ claude plugin marketplace list
 Or from a local clone:
 
 ```sh
-git clone https://github.com/u007/claude-plugins ~/www/claude-si
+git clone https://github.com/u007/claude-si ~/www/claude-si
 ```
 
 ```
@@ -111,7 +111,7 @@ claude plugin install jev-guard@claude-si
 No marketplace needed. Clone the repo, then load one plugin directory for a session:
 
 ```sh
-git clone https://github.com/u007/claude-plugins ~/www/claude-si
+git clone https://github.com/u007/claude-si ~/www/claude-si
 claude --plugin-dir ~/www/claude-si/jev-guard
 ```
 
@@ -126,7 +126,7 @@ Plugins work in the **Code** tab of the desktop app, in local and SSH sessions. 
 Quick install:
 
 1. Open the **Code** tab and start a local session.
-2. Add the marketplace by typing `/plugin marketplace add u007/claude-plugins` in the prompt.
+2. Add the marketplace by typing `/plugin marketplace add u007/claude-si` in the prompt.
 3. Install the plugins you want, for example `/plugin install okf@claude-si`. Or open the plugin browser and pick them from `claude-si`.
 4. Start a new session so the plugins load.
 

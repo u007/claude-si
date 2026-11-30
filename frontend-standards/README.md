@@ -7,5 +7,5 @@ SessionStart hook (`startup|clear|compact`, not `resume`) prints `rules.md` as s
 Install:
 
 ```
-/plugin install frontend-standards --marketplace u007/claude-plugins
+/plugin install frontend-standards --marketplace u007/claude-si
 ```

@@ -7,5 +7,5 @@ SessionStart hook (`startup|clear|compact`, not `resume`) prints `rules.md` as s
 Install:
 
 ```
-/plugin install git-safety --marketplace u007/claude-plugins
+/plugin install git-safety --marketplace u007/claude-si
 ```

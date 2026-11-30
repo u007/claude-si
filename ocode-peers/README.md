@@ -7,7 +7,7 @@ Needs an ocode build with the peer control socket (`ocode session ls`). Every oc
 Install:
 
 ```
-/plugin install ocode-peers --marketplace u007/claude-plugins
+/plugin install ocode-peers --marketplace u007/claude-si
 ```
 
 ## Parts

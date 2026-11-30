@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/u007/claude-plugins/okf/internal/filelock"
+	"github.com/u007/claude-si/okf/internal/filelock"
 )
 
 const lockTimeout = 60 * time.Second

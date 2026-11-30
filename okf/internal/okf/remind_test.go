@@ -76,3 +76,24 @@ func TestReminderTextMatchesShell(t *testing.T) {
 		t.Fatalf("ReminderText drifted\nwant: %q\ngot:  %q", shellText, ReminderText)
 	}
 }
+
+func TestPathsFromExecutable(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		exe      string
+		launcher string
+	}{
+		{"darwin arm64", filepath.Join("plugin", "bin", "darwin", "arm64", "okf"), filepath.Join("plugin", "scripts", "okf.cmd")},
+		{"windows amd64", filepath.Join("plugin", "bin", "windows", "amd64", "okf.exe"), filepath.Join("plugin", "scripts", "okf.cmd")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			binary, launcher := pathsFromExecutable(tc.exe)
+			if binary != tc.exe {
+				t.Fatalf("binary = %q, want %q", binary, tc.exe)
+			}
+			if launcher != tc.launcher {
+				t.Fatalf("launcher = %q, want %q", launcher, tc.launcher)
+			}
+		})
+	}
+}

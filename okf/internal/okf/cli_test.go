@@ -2,6 +2,7 @@ package okf
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -39,8 +40,14 @@ func TestRunReminder(t *testing.T) {
 	if code != 0 || stderr.Len() != 0 {
 		t.Fatalf("code=%d stderr=%q", code, stderr.String())
 	}
-	if stdout.String() != ReminderText+"\n" {
-		t.Fatalf("unexpected stdout: %q", stdout.String())
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	binary, launcher := pathsFromExecutable(filepath.Clean(exe))
+	want := ReminderText + "\n" + fmt.Sprintf("okf binary: %s; run okf commands through the launcher at %s.\n", binary, launcher)
+	if stdout.String() != want {
+		t.Fatalf("unexpected stdout:\n got: %q\nwant: %q", stdout.String(), want)
 	}
 }
 
