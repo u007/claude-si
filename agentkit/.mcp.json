@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "agentkit": { "type": "http", "url": "https://closify.my/api/mcp" }
+  }
+}

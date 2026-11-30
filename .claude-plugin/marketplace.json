@@ -1,7 +1,7 @@
 {
   "name": "claude-si",
   "owner": { "name": "james" },
-  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions, Drizzle/Prisma migration safety.",
+  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions, Drizzle/Prisma migration safety, AgentKit MCP server.",
   "plugins": [
     {
       "name": "context-status",
@@ -86,6 +86,12 @@
       "source": "./migration-guard",
       "version": "0.1.0",
       "description": "Drizzle and Prisma migration safety: blocks edits, renames and deletes of committed migration files (add a new migration instead) and asks before direct database schema changes such as db push."
+    },
+    {
+      "name": "agentkit",
+      "source": "./agentkit",
+      "version": "0.1.0",
+      "description": "AgentKit CRM tools (clients, policies, referrals, users, crawl) as a remote MCP server with OAuth."
     }
   ]
 }

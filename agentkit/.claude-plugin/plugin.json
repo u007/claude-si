@@ -1,0 +1,8 @@
+{
+  "name": "agentkit",
+  "version": "0.1.0",
+  "description": "AgentKit CRM tools (clients, policies, referrals, users, crawl) over MCP",
+  "author": {
+    "name": "james"
+  }
+}

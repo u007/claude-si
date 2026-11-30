@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding fourteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding fifteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -128,6 +128,11 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Deny for edits, overwrites, renames and deletes (incl. `drizzle-kit drop`); `ask` for direct database changes (`drizzle-kit push`, `prisma db push|execute`, `prisma migrate reset|resolve`, write SQL through `psql`/`mysql`/`sqlite3`, also inside `docker compose exec`, write SQL sent to a database MCP tool, and `package.json` scripts and `sh -c` strings up to 3 levels deep). The deny reason names the right generate command, because a hand-made Drizzle `.sql` without a journal entry never runs.
 - Fails closed: unreadable hook input or a git error exits 2, which blocks the call. Command text that shlex cannot parse (unbalanced quotes) and a broken `package.json` do not block: the first gets a looser word split, the second counts as no scripts. Comments and here-document bodies are stripped before parsing. Commit status comes from one `git ls-tree -r` per tree, so `rm -rf` on hundreds of migrations stays inside the 15s hook timeout. Limits are in the `shortcut:` comment and README.
 - ocode runs plugin PostToolUse, UserPromptSubmit and SubagentStart hooks but not PreToolUse (ocode repo, `internal/agent/plugin_hooks.go`), so under ocode only `rules.md` applies and the fail-closed exit never fires there.
+
+### agentkit: remote MCP server
+
+- No hooks or scripts. `.mcp.json` declares one `type: http` server pointing at the AgentKit API (`<APP_URL>/api/mcp`); OAuth 2.1 with dynamic client registration runs in the client (`/mcp` in Claude Code, the Connectors tab in Claude Desktop). The server code lives in the private agentkit repo. If its `APP_URL` changes, edit this URL.
+- This repo is public: the plugin holds only the URL, never a token or secret.
 
 ## Conventions specific to this repo
 

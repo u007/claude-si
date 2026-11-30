@@ -18,6 +18,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `decisions` | `decisions/` | SessionStart: size the effort to the decision, user's wish first. Adds `decisions:decide` skill: Skeptic, Visionary, Operator seats plus a Chair, with a per-project profile, personas and decision log. |
 | `ocode-peers` | `ocode-peers/` | SessionStart: lists live ocode sessions on this project and its worktrees. Adds the `ocode-peers` skill: ask them a read-only question, queue a message, wait, stop, pause or resume them through `ocode session`. |
 | `migration-guard` | `migration-guard/` | SessionStart: append-only migration rules. PreToolUse: blocks edits, renames and deletes of committed Drizzle/Prisma migrations, and asks before direct database changes (`db push`, write SQL through `psql`). |
+| `agentkit` | `agentkit/` | MCP: connects the AgentKit CRM server (`https://closify.my/api/mcp`, OAuth). Authenticate with `/mcp` after install. |
 
 ## Installation
 
