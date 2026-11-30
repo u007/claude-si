@@ -1,7 +1,7 @@
 {
   "name": "claude-si",
   "owner": { "name": "james" },
-  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review.",
+  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions.",
   "plugins": [
     {
       "name": "context-status",
@@ -74,6 +74,12 @@
       "source": "./decisions",
       "version": "0.1.0",
       "description": "Decision council sized to the decision: just decide, a quick pass, or Skeptic, Visionary and Operator seats with a Chair. The user's stated wish comes first. Keeps a per-project profile, stakeholder personas and a decision log."
+    },
+    {
+      "name": "ocode-peers",
+      "source": "./ocode-peers",
+      "version": "0.1.0",
+      "description": "Sees live ocode sessions on the same project, including its git worktrees. Ask them a read-only question, queue a message as an external agent, wait for them, or stop, pause and resume them. Needs ocode with `ocode session ls`."
     }
   ]
 }

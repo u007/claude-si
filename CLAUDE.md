@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding twelve plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding thirteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -33,6 +33,9 @@ python3 tests/test_rule_plugins.py
 
 # finish-check script (read-only, no network)
 python3 tests/test_finish_check.py
+
+# ocode-peers hook and manifests (stub ocode on PATH, no real ocode needed)
+python3 tests/test_ocode_peers.py
 
 # jev-guard tests (judge is stubbed, no network)
 python3 jev-guard/scripts/test_content_guard.py
@@ -105,6 +108,13 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Three read-only agents with no `model:` line, so they inherit the session model in Claude Code and in ocode: `seat` (one generic seat; the brief names the role `skeptic`, `visionary`, `operator` or `persona`), `chair`, `profile-scout`. Do not split `seat` into one agent per role: the roles differ by one paragraph.
 - Agents never write. The main agent writes the project files under `.decisions/` (`profile.md`, `personas/<slug>.md`, `log.md`). A subagent cannot ask the user, so `profile-scout` returns questions and the main agent asks them.
 - Three rules hold the design together; keep them in step across `rules.md`, the skill and both agent prompts: the user's stated wish outranks every seat (a concern is raised once, never a veto), effort is sized to the decision (when unsure, one level down; one council round only), and the Chair picks only from the options offered.
+
+### ocode-peers: live ocode sessions as peers
+
+- The control plane lives in the ocode repo, not here: package `internal/peerctl` (one Unix socket per ocode process at `<ocode data dir>/peers/<pid>.sock`, dir 0700, socket 0600, same-uid trust, no token) and the `ocode session ls|info|wait|ask|tell|stop|pause|resume` verbs. This plugin only calls the CLI.
+- "Same project" is the git common dir, so a checkout and its linked worktrees match. Non-repo dirs match by path.
+- `scripts/announce.sh` is the SessionStart hook (`startup|clear|compact`). It reads no stdin and uses `CLAUDE_PROJECT_DIR`, which both Claude Code and ocode set, so it runs under ocode too. It prints nothing when no session is live. A missing `ocode` or `CLAUDE_PROJECT_DIR` exits non-zero, never silently.
+- Trust rules, kept in step between `SKILL.md` and ocode: `ask` is read-only (ocode enforces a read/search tool allowlist); `tell` is a user turn marked `[external-agent:<name>]`; peers never answer a session's permission prompts or questions; pause takes effect after the current turn and a human message resumes.
 
 ## Conventions specific to this repo
 

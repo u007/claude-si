@@ -16,6 +16,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `lean-changes` | `lean-changes/` | SessionStart: smallest complete change, reuse existing helpers and libraries first, no unrequested abstractions. |
 | `review-changes` | `review-changes/` | `/review-changes` command: deep review through the `code-reviewer` subagent, then issue-by-issue resolution. |
 | `decisions` | `decisions/` | SessionStart: size the effort to the decision, user's wish first. Adds `decisions:decide` skill: Skeptic, Visionary, Operator seats plus a Chair, with a per-project profile, personas and decision log. |
+| `ocode-peers` | `ocode-peers/` | SessionStart: lists live ocode sessions on this project and its worktrees. Adds the `ocode-peers` skill: ask them a read-only question, queue a message, wait, stop, pause or resume them through `ocode session`. |
 
 ## Installation
 

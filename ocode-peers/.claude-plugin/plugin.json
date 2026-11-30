@@ -1,0 +1,6 @@
+{
+  "name": "ocode-peers",
+  "version": "0.1.0",
+  "author": { "name": "james" },
+  "description": "Sees live ocode sessions on the same project, including its git worktrees. Ask them a read-only question, queue a message as an external agent, wait for them, or stop, pause and resume them. Needs ocode with `ocode session ls`."
+}
