@@ -43,6 +43,9 @@ python3 migration-guard/scripts/test_migration_guard.py
 # jev-guard tests (judge is stubbed, no network)
 python3 jev-guard/scripts/test_content_guard.py
 python3 -m py_compile jev-guard/scripts/content_guard.py
+
+# OpenAI plugin packages (generator drift, manifests, skills, marketplace)
+python3 tests/test_openai_plugins.py
 ```
 
 Delete any `__pycache__` the test run leaves behind. It is gitignored, but do not commit it.
@@ -133,6 +136,16 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 
 - No hooks or scripts. `.mcp.json` declares one `type: http` server pointing at the AgentKit API (`<APP_URL>/api/mcp`); OAuth 2.1 with dynamic client registration runs in the client (`/mcp` in Claude Code, the Connectors tab in Claude Desktop). The server code lives in the private agentkit repo. If its `APP_URL` changes, edit this URL.
 - This repo is public: the plugin holds only the URL, never a token or secret.
+
+### openai/: ChatGPT/Codex plugin packages
+
+- A parallel `openai/` tree holds portable Agent Plugins packages. Claude plugin folders and `.claude-plugin/marketplace.json` are untouched, so Claude installs and tests do not change.
+- Six packages: `engineering-rules`, `decisions`, `review`, `agentkit`, `ocode-peers`, `okf`. The repo marketplace is `.agents/plugins/marketplace.json` (`name: si-plugins`, display `claude-si`).
+- `scripts/build_openai_plugins.py` derives the seven `engineering-rules` skills from the Claude rule files. It neutralizes provider wording, asserts no `claude` or `CLAUDE_PLUGIN_ROOT` remains, and `--check` fails on drift. Generated files are committed: installs copy the repo and never build.
+- Invariants: no `hooks/` or hooks key; no Claude product names in `plugin.json`, `mcp.json`, or `skills/**/*.md`; portable paths only; independent package versions starting at 0.1.0.
+- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
+- `tests/test_openai_plugins.py` validates generation drift, manifests, skills, the marketplace, no hooks, provider neutrality, `agentkit` MCP, `okf` binaries, and rule anchors.
+- Install and submission status: `openai/README.md`. External blockers: `TODO.md`.
 
 ## Conventions specific to this repo
 

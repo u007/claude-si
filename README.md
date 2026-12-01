@@ -20,6 +20,40 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `migration-guard` | `migration-guard/` | SessionStart: append-only migration rules. PreToolUse: blocks edits, renames and deletes of committed Drizzle/Prisma migrations, and asks before direct database changes (`db push`, write SQL through `psql`). |
 | `agentkit` | `agentkit/` | MCP: connects the AgentKit CRM server (`https://closify.my/api/mcp`, OAuth). Authenticate with `/mcp` after install. |
 
+## OpenAI / ChatGPT plugins
+
+The repository is also an OpenAI/Codex plugin marketplace. The OpenAI packages live under `openai/` and are listed in `.agents/plugins/marketplace.json`.
+
+| Package | Skills | Public status | Runtime dependency |
+| --- | --- | --- | --- |
+| `engineering-rules` | Seven rule skills | Candidate: skills-only | None |
+| `decisions` | `decide` | Candidate: skills-only | None |
+| `review` | `review-changes`, `finish-check` | Candidate pending verification | POSIX shell for the finish check |
+| `agentkit` | none (remote MCP) | Candidate pending server work | `closify.my` MCP endpoint |
+| `ocode-peers` | `ocode-peers` | Local/Codex only | Local `ocode` CLI |
+| `okf` | `okf` | Deferred: desktop-only path | Bundled Go binaries |
+
+`jev-guard`, `context-status` and `branch-indicator` stay Claude-only.
+
+Install in Codex:
+
+```sh
+codex plugin marketplace add u007/claude-si
+```
+
+Then open the Plugins Directory, pick the `claude-si` source, and install the package.
+
+Rule skills are description-activated, not always-on. Say what you are doing, such as "review my changes" or "apply the lean-change rules", to trigger one.
+
+Regenerate the derived skills and validate the packages:
+
+```sh
+python3 scripts/build_openai_plugins.py
+python3 tests/test_openai_plugins.py -v
+```
+
+See [openai/README.md](openai/README.md) for details and [TODO.md](TODO.md) for the public-submission blockers.
+
 ## Installation
 
 ### 1. Add the marketplace
@@ -167,4 +201,5 @@ git -C ~/www/claude-si pull
 ```sh
 python3 context-status/bin/test_context_statusline.py
 python3 branch-indicator/scripts/test_branch_indicator.py
+python3 tests/test_openai_plugins.py
 ```
