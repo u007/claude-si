@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "engineering-rules",
+  "version": "0.1.0",
+  "description": "Provider-neutral engineering rules for code changes, git safety, UI work and migrations.",
+  "author": {
+    "name": "si maintainers"
+  },
+  "keywords": ["engineering", "code-quality", "git", "frontend", "migrations"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Engineering Rules",
+        "shortDescription": "Engineering rules for code changes and reviews.",
+        "longDescription": "Bundle of seven focused skills covering communication style, working principles, code quality, git safety, frontend standards, lean changes and migration safety.",
+        "developerName": "si maintainers",
+        "category": "Productivity",
+        "capabilities": ["Read"]
+      }
+    }
+  }
+}

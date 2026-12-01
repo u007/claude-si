@@ -1,0 +1,212 @@
+import json
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+ROOT = Path(__file__).resolve().parent.parent
+GENERATOR = ROOT / "scripts" / "build_openai_plugins.py"
+PACKAGE_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+RULE_ANCHORS = {
+    "communication-style": ["Plain Language First", "brevity wins"],
+    "working-principles": ["Flow Context", "AGENTS.md"],
+    "code-quality": ["onConflictDoUpdate", "caught errors"],
+    "git-safety": ["git reset --soft"],
+    "frontend-standards": ["Library discipline"],
+    "lean-changes": ["Consistency beats a second way"],
+    "migration-guard": [
+        "Never edit, overwrite, rename or delete a committed migration file"
+    ],
+}
+
+
+def openai_packages():
+    base = ROOT / "openai"
+    if not base.is_dir():
+        return []
+    return sorted(
+        path
+        for path in base.iterdir()
+        if path.is_dir() and (path / "plugin.json").is_file()
+    )
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def skill_frontmatter(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise AssertionError(f"{path}: missing frontmatter")
+    fields = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return fields
+        key, sep, value = line.partition(":")
+        if not sep:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+            value = value[1:-1]
+        fields[key.strip()] = value
+    raise AssertionError(f"{path}: unterminated frontmatter")
+
+
+class OpenAIPlugins(unittest.TestCase):
+    def test_generation_matches_committed(self):
+        result = subprocess.run(
+            [sys.executable, str(GENERATOR), "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_neutralize(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import build_openai_plugins
+        finally:
+            sys.path.pop(0)
+
+        cases = [
+            ("Claude Code", "the host"),
+            (
+                "project docs (AGENTS.md, CLAUDE.md)",
+                "project docs (AGENTS.md)",
+            ),
+            (
+                "project docs (CLAUDE.md, AGENTS.md)",
+                "project docs (AGENTS.md)",
+            ),
+            ("Claude", "the model"),
+            ("decisions:decide", "the decisions skill"),
+        ]
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(build_openai_plugins.neutralize(source), expected)
+
+    def test_engineering_rules_package(self):
+        package = ROOT / "openai" / "engineering-rules"
+        self.assertTrue((package / "plugin.json").is_file())
+        skills = {
+            path.name
+            for path in (package / "skills").iterdir()
+            if path.is_dir()
+        }
+        self.assertEqual(skills, set(RULE_ANCHORS))
+
+    def test_manifests(self):
+        for package in openai_packages():
+            with self.subTest(package=package.name):
+                manifest = load_json(package / "plugin.json")
+                self.assertEqual(
+                    manifest["$schema"],
+                    "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+                )
+                self.assertEqual(manifest["name"], package.name)
+                self.assertRegex(manifest["name"], PACKAGE_NAME)
+                self.assertTrue(manifest["version"])
+                self.assertTrue(manifest["description"])
+                self.assertTrue(manifest["author"]["name"])
+                interface = manifest["extensions"]["com.openai"]["interface"]
+                for key in (
+                    "displayName",
+                    "shortDescription",
+                    "longDescription",
+                    "developerName",
+                    "category",
+                    "capabilities",
+                ):
+                    self.assertIn(key, interface)
+                self.assertIsInstance(interface["capabilities"], list)
+                self.assertTrue(interface["capabilities"])
+
+    def test_skills(self):
+        for package in openai_packages():
+            skills_dir = package / "skills"
+            if not skills_dir.is_dir():
+                continue
+            for skill_dir in sorted(skills_dir.iterdir()):
+                if not skill_dir.is_dir():
+                    continue
+                with self.subTest(package=package.name, skill=skill_dir.name):
+                    skill_md = skill_dir / "SKILL.md"
+                    self.assertTrue(skill_md.is_file())
+                    fields = skill_frontmatter(skill_md)
+                    self.assertEqual(fields["name"], skill_dir.name)
+                    self.assertTrue(fields["description"])
+
+    def test_marketplace(self):
+        market = load_json(ROOT / ".agents" / "plugins" / "marketplace.json")
+        self.assertEqual(market["name"], "si-plugins")
+        self.assertEqual(market["interface"]["displayName"], "claude-si")
+        entries = market["plugins"]
+        names = [entry["name"] for entry in entries]
+        self.assertEqual(len(names), len(set(names)))
+        root = ROOT.resolve()
+        for entry in entries:
+            with self.subTest(plugin=entry["name"]):
+                self.assertEqual(entry["source"]["source"], "local")
+                relative = entry["source"]["path"]
+                self.assertTrue(relative.startswith("./"))
+                resolved = (ROOT / relative).resolve()
+                self.assertTrue(resolved == root or root in resolved.parents)
+                self.assertTrue(resolved.is_dir())
+                self.assertIn("installation", entry["policy"])
+                self.assertIn("authentication", entry["policy"])
+                self.assertTrue(entry["category"])
+        self.assertEqual(set(names), {package.name for package in openai_packages()})
+
+    def test_no_hooks(self):
+        base = ROOT / "openai"
+        if base.is_dir():
+            self.assertEqual(list(base.rglob("hooks")), [])
+        for package in openai_packages():
+            for name in ("plugin.json", "mcp.json"):
+                path = package / name
+                if path.is_file():
+                    with self.subTest(path=path):
+                        self.assertNotIn('"hooks"', path.read_text(encoding="utf-8"))
+
+    def test_provider_neutral(self):
+        texts = []
+        for package in openai_packages():
+            for name in ("plugin.json", "mcp.json"):
+                path = package / name
+                if path.is_file():
+                    texts.append(path)
+            skills_dir = package / "skills"
+            if skills_dir.is_dir():
+                texts.extend(sorted(skills_dir.rglob("*.md")))
+        for path in texts:
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                self.assertNotIn("claude", text.lower())
+                self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
+
+    def test_rule_anchors(self):
+        for skill, needles in RULE_ANCHORS.items():
+            path = (
+                ROOT
+                / "openai"
+                / "engineering-rules"
+                / "skills"
+                / skill
+                / "SKILL.md"
+            )
+            self.assertTrue(path.is_file(), path)
+            text = path.read_text(encoding="utf-8")
+            for needle in needles:
+                with self.subTest(skill=skill, needle=needle):
+                    self.assertIn(needle, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
