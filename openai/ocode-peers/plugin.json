@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ocode-peers",
+  "version": "0.1.0",
+  "description": "Work alongside live ocode sessions on the same project and its worktrees: list them, ask a read-only question, queue a message, wait, stop, pause or resume.",
+  "author": {
+    "name": "si maintainers"
+  },
+  "keywords": ["ocode", "agents", "sessions", "coordination"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ocode Peers",
+        "shortDescription": "Coordinate with live ocode sessions.",
+        "longDescription": "Lists live ocode sessions on the same project or its worktrees, reads their state and touched files, asks a read-only question, or queues a message as an external agent. Requires the local ocode CLI.",
+        "developerName": "si maintainers",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"]
+      }
+    }
+  }
+}

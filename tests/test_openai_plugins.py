@@ -208,6 +208,27 @@ class OpenAIPlugins(unittest.TestCase):
                     self.assertIn(needle, text)
 
 
+    def test_ocode_peers_package(self):
+        package = ROOT / "openai" / "ocode-peers"
+        self.assertTrue((package / "plugin.json").is_file())
+        skill = package / "skills" / "ocode-peers" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertEqual(skill_frontmatter(skill)["name"], "ocode-peers")
+        text = skill.read_text(encoding="utf-8")
+        for needle in (
+            "ocode session ls",
+            "--as codex",
+            "read-only",
+            "[external-agent:",
+            "permission",
+            "pause",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        for banned in ("SessionStart", "claude-code", "CLAUDE_PROJECT_DIR"):
+            with self.subTest(banned=banned):
+                self.assertNotIn(banned, text)
+
     def test_review_package(self):
         package = ROOT / "openai" / "review"
         self.assertTrue((package / "plugin.json").is_file())
