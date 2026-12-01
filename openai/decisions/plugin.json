@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "decisions",
+  "version": "0.1.0",
+  "description": "Size each decision to its cost: decide, run a quick pass, or hold a three-seat council, and keep a lean project decision log.",
+  "author": {
+    "name": "si maintainers"
+  },
+  "keywords": ["decisions", "planning", "architecture", "council"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Decisions",
+        "shortDescription": "Size decisions and keep a lean decision log.",
+        "longDescription": "Decide reversible choices directly, run a quick pass for user-facing choices, or hold one council round with Skeptic, Visionary and Operator seats. Keeps a per-project profile, personas and log.",
+        "developerName": "si maintainers",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"]
+      }
+    }
+  }
+}

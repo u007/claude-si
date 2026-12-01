@@ -208,5 +208,36 @@ class OpenAIPlugins(unittest.TestCase):
                     self.assertIn(needle, text)
 
 
+    def test_decisions_package(self):
+        package = ROOT / "openai" / "decisions"
+        self.assertTrue((package / "plugin.json").is_file())
+        skill = package / "skills" / "decide" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertEqual(skill_frontmatter(skill)["name"], "decide")
+        text = skill.read_text(encoding="utf-8")
+        for needle in (
+            "Skeptic",
+            "Visionary",
+            "Operator",
+            "user's stated wish",
+            "inline",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        for name in ("seat", "chair", "profile-scout"):
+            reference = skill.parent / "references" / f"{name}.md"
+            self.assertTrue(reference.is_file(), reference)
+            self.assertTrue(reference.read_text(encoding="utf-8").strip())
+        for banned in (
+            "decisions:seat",
+            "decisions:chair",
+            "decisions:profile-scout",
+            "Task tool",
+            "$ARGUMENTS",
+        ):
+            with self.subTest(banned=banned):
+                self.assertNotIn(banned, text)
+
+
 if __name__ == "__main__":
     unittest.main()
