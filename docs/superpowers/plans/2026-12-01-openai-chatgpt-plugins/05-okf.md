@@ -43,9 +43,9 @@ Create `openai/okf/plugin.json`:
 - `$schema`: `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`
 - `name`: `okf`, `version`: `0.1.0`
 - `description`: "Work with an OKF knowledge bundle in docs/: look up before work, update after, prune stale sections, and keep index and log in sync."
-- `author`: `{ "name": "claude-si maintainers" }`
+- `author`: `{ "name": "si maintainers" }`
 - `keywords`: `["docs", "knowledge", "okf", "documentation"]`
-- `extensions.com.openai.interface`: `displayName` "OKF", `shortDescription` "Curated docs bundle workflow.", `longDescription` "Bundle detection, lookup before work, durable-knowledge capture after work, deduplication, deprecation and index/log synchronization for an OKF v0.1 docs bundle. Bundles the cross-platform okf CLI.", `developerName` "claude-si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
+- `extensions.com.openai.interface`: `displayName` "OKF", `shortDescription` "Curated docs bundle workflow.", `longDescription` "Bundle detection, lookup before work, durable-knowledge capture after work, deduplication, deprecation and index/log synchronization for an OKF v0.1 docs bundle. Bundles the cross-platform okf CLI.", `developerName` "si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
 
 - [ ] **Step 4: Create the skill**
 

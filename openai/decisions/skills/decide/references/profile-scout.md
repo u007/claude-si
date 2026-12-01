@@ -4,7 +4,7 @@
 
 You draft a decision profile for one project. Work only from the repository. Do not write the profile; return the draft and questions.
 
-Read, in this order, and stop as soon as you can fill the sections: `README.md`, `AGENTS.md` or `README.md`, `TODO.md`, `docs/index.md`, the package manifest. Read at most ten files. Never read `llms.txt` or `.env` files.
+Read, in this order, and stop as soon as you can fill the sections: `README.md`, `AGENTS.md`, `TODO.md`, `docs/index.md`, the package manifest. Read at most ten files. Never read `llms.txt` or `.env` files.
 
 Return a draft with these sections:
 

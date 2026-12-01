@@ -42,9 +42,9 @@ Create `openai/review/plugin.json`:
 - `$schema`: `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`
 - `name`: `review`, `version`: `0.1.0`
 - `description`: "Review the active change set for correctness, contracts, security and tests, then resolve findings one at a time; finish with a read-only cleanup check."
-- `author`: `{ "name": "claude-si maintainers" }`
+- `author`: `{ "name": "si maintainers" }`
 - `keywords`: `["review", "code-review", "security", "tests"]`
-- `extensions.com.openai.interface`: `displayName` "Review", `shortDescription` "Deep review of the active change set.", `longDescription` "Reviews staged, unstaged or committed changes for correctness, breaking contracts, security, production risk and test gaps, then walks each finding with the user. Adds a read-only finish check for placeholders, exposed secrets and leftover processes.", `developerName` "claude-si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
+- `extensions.com.openai.interface`: `displayName` "Review", `shortDescription` "Deep review of the active change set.", `longDescription` "Reviews staged, unstaged or committed changes for correctness, breaking contracts, security, production risk and test gaps, then walks each finding with the user. Adds a read-only finish check for placeholders, exposed secrets and leftover processes.", `developerName` "si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
 
 - [ ] **Step 4: Create the review-changes skill**
 

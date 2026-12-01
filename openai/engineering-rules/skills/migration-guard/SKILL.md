@@ -7,6 +7,8 @@ description: "Before editing, renaming, deleting, or directly applying a Drizzle
 
 Explicit user instructions override this skill.
 
+This skill is advisory and cannot block tool calls. Apply these rules yourself before any migration change.
+
 # Migration Rules (Drizzle, Prisma)
 
 Committed migrations are already applied on production and on other machines. Changing them makes those databases drift.

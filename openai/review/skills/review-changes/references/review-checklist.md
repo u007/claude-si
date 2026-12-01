@@ -152,7 +152,7 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Time: `time.Now()` vs UTC storage, local-time comparisons, DST, server clock vs client clock for expiry.
 - Numbers: floats for money, integer overflow, JS `Number` losing precision above 2^53 (send 64-bit IDs as strings).
 - Filesystem: macOS dev (case-insensitive) vs Linux prod (case-sensitive) path casing; `\` vs `/`; assumptions about cwd or `$HOME` (a GUI-launched app may start with cwd `/`).
-- Concurrency: check-then-act races, read-modify-write without a lock or transaction, duplicate delivery of webhooks or queue messages without idempotency keys, singleton jobs running on every instance.
+- Concurrency: check-then-act races, read-modify-write without a lock or transaction, duplicate delivery of webhook deliveries or queue messages without idempotency keys, singleton jobs running on every instance.
 - Outbound calls: no timeout (a zero-value Go `http.Client` has none), retries of non-idempotent requests causing duplicate side effects, retries without backoff, third-party rate limits hit under real traffic.
 - Logging: secrets, tokens, PII, or full request bodies logged; debug logging on a hot path.
 

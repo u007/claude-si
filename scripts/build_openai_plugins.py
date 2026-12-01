@@ -55,6 +55,13 @@ CONFIG = [
     ),
 ]
 
+NOTES = {
+    "migration-guard": (
+        "This skill is advisory and cannot block tool calls. Apply these rules "
+        "yourself before any migration change."
+    ),
+}
+
 
 def neutralize(text):
     text = text.replace("Claude Code", "the host")
@@ -78,7 +85,9 @@ def render_skill(skill, source_text, description, source_path):
         f"{source_path}. Do not edit. -->\n\n"
     )
     precedence = "Explicit user instructions override this skill.\n\n"
-    rendered = frontmatter + marker + precedence + body
+    note = NOTES.get(skill)
+    note_block = f"{note}\n\n" if note else ""
+    rendered = frontmatter + marker + precedence + note_block + body
     lowered = rendered.lower()
     if "claude" in lowered or "${CLAUDE_PLUGIN_ROOT}" in rendered:
         raise SystemExit(f"{skill}: provider-specific text remains")
@@ -99,8 +108,8 @@ def main(argv):
     if "--check" in argv[1:]:
         drifted = []
         for path, expected in files.items():
-            actual = path.read_text(encoding="utf-8") if path.is_file() else None
-            if actual != expected:
+            actual = path.read_bytes() if path.is_file() else None
+            if actual != expected.encode("utf-8"):
                 drifted.append(path)
         if drifted:
             for path in drifted:

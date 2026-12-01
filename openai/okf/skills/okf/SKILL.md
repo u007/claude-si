@@ -35,7 +35,7 @@ Update the bundle only for durable knowledge produced by this task: a decision a
 2. Verify claims against the code or system before writing them down. **Prune while editing:** delete or rewrite every part of an existing doc the change makes false. A live doc keeps no stale section. Deprecate the whole doc only when nothing in it still holds.
 3. Write the doc (format below) at a bundle-relative path, one topic per doc. The path must stay inside `docs/` (no `..`, not absolute) and must not be `index.md` or `log.md`.
 4. Set `timestamp` to now (RFC 3339) on create and on every content change.
-5. Write the doc, then run the update launcher once (step 4). It takes the lock, appends the log entry and regenerates the index.
+5. Write the doc, then run the update launcher once (step 4). It takes the lock, appends the log entry and regenerates the index. After writing, run `git diff docs/` and `git status docs/` and confirm the doc body, the log entry and the index entry match. Fix or revert before reporting done.
 
 ### Doc format
 
@@ -56,21 +56,21 @@ deprecated_reason: why   # only when deprecated
 
 ## 4. Log and index (keep both in sync after every change)
 
-Never edit `docs/log.md` or `docs/index.md` by hand. After each doc change, run the bundled launcher from this skill's directory. It selects and starts the okf binary at `bin/<os>/<arch>/okf` (`okf.exe` on Windows) from its own location:
+Never edit `docs/log.md` or `docs/index.md` by hand. Run from the project root, using the absolute path to this skill's `scripts/okf.cmd`. The launcher lives in the installed plugin, not in the project; the host reports the skill directory when it loads this skill, so substitute that path below. The launcher selects `bin/<os>/<arch>/okf` (`okf.exe` on Windows) from its own location, so the binary is found even when the project is elsewhere.
 
 Unix:
 
 ```sh
-sh scripts/okf.cmd docs log <Creation|Update|Deprecation|Deletion> <bundle-relative-path> "<one-sentence summary>"
+sh "<skill-dir>/scripts/okf.cmd" docs log <Creation|Update|Deprecation|Deletion> <bundle-relative-path> "<one-sentence summary>"
 ```
 
 Windows:
 
 ```bat
-scripts\okf.cmd docs log <Creation|Update|Deprecation|Deletion> <bundle-relative-path> "<one-sentence summary>"
+"<skill-dir>\scripts\okf.cmd" docs log <Creation|Update|Deprecation|Deletion> <bundle-relative-path> "<one-sentence summary>"
 ```
 
-It takes the lock on `docs/.okf.lock`, adds the log entry under today's heading, regenerates `index.md` from every doc's frontmatter, and writes both atomically. Run one call per changed doc. `scripts/okf.cmd docs index` only regenerates the index. If the command exits non-zero, report its error; do not fall back to hand edits. Keep the summary to one sentence: the log is history, the doc holds the detail.
+It takes the lock on `docs/.okf.lock`, adds the log entry under today's heading, regenerates `index.md` from every doc's frontmatter, and writes both atomically. Run one call per changed doc. `"<skill-dir>/scripts/okf.cmd" docs index` only regenerates the index. If the command exits non-zero, report its error; do not fall back to hand edits. Keep the summary to one sentence: the log is history, the doc holds the detail.
 
 The formats the launcher produces, for reference:
 

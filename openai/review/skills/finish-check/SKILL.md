@@ -7,10 +7,10 @@ description: "Run the read-only finish check before the final response on long o
 
 # Finish Check
 
-Run the bundled script against the current project directory:
+Run from the project root with the absolute path to this skill's `scripts/finish-check.sh`; the host reports the skill directory when it loads this skill. Pass the project directory as the argument, or omit it to use the current directory:
 
 ```sh
-sh scripts/finish-check.sh
+sh "<skill-dir>/scripts/finish-check.sh" [project-dir]
 ```
 
 A POSIX shell is required. Report its four sections to the user. Exit 0 means clean and every check ran. Exit 1 means review the listed items, or a scan could not run to completion (the output says why). Exit 2 means the path argument was invalid.

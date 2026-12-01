@@ -39,9 +39,9 @@ Create `openai/agentkit/plugin.json`:
 - `$schema`: `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`
 - `name`: `agentkit`, `version`: `0.1.0`
 - `description`: "AgentKit CRM tools for clients, policies, referrals and users over a remote MCP server with OAuth."
-- `author`: `{ "name": "claude-si maintainers" }`
+- `author`: `{ "name": "si maintainers" }`
 - `keywords`: `["crm", "agentkit", "mcp", "oauth"]`
-- `extensions.com.openai.interface`: `displayName` "AgentKit", `shortDescription` "AgentKit CRM tools over MCP.", `longDescription` "Connects the AgentKit CRM server for clients, policies, referrals, users and crawl data. Authentication uses OAuth through the remote MCP endpoint.", `developerName` "claude-si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
+- `extensions.com.openai.interface`: `displayName` "AgentKit", `shortDescription` "AgentKit CRM tools over MCP.", `longDescription` "Connects the AgentKit CRM server for clients, policies, referrals, users and crawl data. Authentication uses OAuth through the remote MCP endpoint.", `developerName` "si maintainers", `category` "Productivity", `capabilities` ["Read", "Write"].
 
 - [ ] **Step 4: Create `mcp.json`**
 

@@ -33,15 +33,17 @@ RULE_ANCHORS = {
 }
 
 
-def openai_packages():
+def openai_package_dirs():
     base = ROOT / "openai"
     if not base.is_dir():
         return []
-    return sorted(
-        path
-        for path in base.iterdir()
-        if path.is_dir() and (path / "plugin.json").is_file()
-    )
+    return sorted(path for path in base.iterdir() if path.is_dir())
+
+
+def openai_packages():
+    return [
+        path for path in openai_package_dirs() if (path / "plugin.json").is_file()
+    ]
 
 
 def load_json(path):
@@ -95,6 +97,8 @@ class OpenAIPlugins(unittest.TestCase):
                 "project docs (AGENTS.md)",
             ),
             ("Claude", "the model"),
+            ("project docs (CLAUDE.md)", "project docs (AGENTS.md)"),
+            ("ClaudeCode", "ClaudeCode"),
             ("decisions:decide", "the decisions skill"),
         ]
         for source, expected in cases:
@@ -104,12 +108,55 @@ class OpenAIPlugins(unittest.TestCase):
     def test_engineering_rules_package(self):
         package = ROOT / "openai" / "engineering-rules"
         self.assertTrue((package / "plugin.json").is_file())
+        self.assertEqual(load_json(package / "plugin.json")["version"], "0.1.0")
         skills = {
             path.name
             for path in (package / "skills").iterdir()
             if path.is_dir()
         }
         self.assertEqual(skills, set(RULE_ANCHORS))
+
+    def test_no_manifestless_packages(self):
+        self.assertEqual(
+            [path.name for path in openai_package_dirs()],
+            [path.name for path in openai_packages()],
+        )
+
+    def test_migration_guard_note(self):
+        base = ROOT / "openai" / "engineering-rules" / "skills"
+        note = "This skill is advisory and cannot block tool calls."
+        self.assertIn(
+            note,
+            (base / "migration-guard" / "SKILL.md").read_text(encoding="utf-8"),
+        )
+        for skill in RULE_ANCHORS:
+            if skill == "migration-guard":
+                continue
+            self.assertNotIn(
+                note,
+                (base / skill / "SKILL.md").read_text(encoding="utf-8"),
+            )
+
+    def test_check_detects_crlf(self):
+        target = (
+            ROOT
+            / "openai"
+            / "engineering-rules"
+            / "skills"
+            / "git-safety"
+            / "SKILL.md"
+        )
+        original = target.read_bytes()
+        self.addCleanup(target.write_bytes, original)
+        target.write_bytes(original.replace(b"\n", b"\r\n"))
+        result = subprocess.run(
+            [sys.executable, str(GENERATOR), "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
 
     def test_manifests(self):
         for package in openai_packages():
@@ -165,6 +212,7 @@ class OpenAIPlugins(unittest.TestCase):
                 self.assertEqual(entry["source"]["source"], "local")
                 relative = entry["source"]["path"]
                 self.assertTrue(relative.startswith("./"))
+                self.assertEqual(relative, f"./openai/{entry['name']}")
                 resolved = (ROOT / relative).resolve()
                 self.assertTrue(resolved == root or root in resolved.parents)
                 self.assertTrue(resolved.is_dir())
@@ -199,6 +247,7 @@ class OpenAIPlugins(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("claude", text.lower())
                 self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
+                self.assertNotIn("${user_config", text)
 
     def test_rule_anchors(self):
         for skill, needles in RULE_ANCHORS.items():
@@ -296,6 +345,7 @@ class OpenAIPlugins(unittest.TestCase):
     def test_review_package(self):
         package = ROOT / "openai" / "review"
         self.assertTrue((package / "plugin.json").is_file())
+        self.assertEqual(load_json(package / "plugin.json")["version"], "0.1.0")
         skill = package / "skills" / "review-changes" / "SKILL.md"
         self.assertTrue(skill.is_file())
         self.assertEqual(skill_frontmatter(skill)["name"], "review-changes")

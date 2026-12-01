@@ -50,7 +50,7 @@ One round only. A pass records its pick before the next pass starts, and later p
 4. Skip the Chair only when the Skeptic and the Operator both returned, every pass picked the same option, none reported a missing fact, and the Skeptic's risk names a mitigation. Then take that pick, the Skeptic's risk and the Operator's first step. Otherwise act as the Chair yourself using `references/chair.md`, with the decision, the options, every pass's answer, and the project root. Keep each pass's `Pick` and one-line `Reason` in both paths; step 6 records them. When the Chair runs, its `Why` becomes the `Recommendation`; otherwise the agreed pick plus its one-line reason does.
 5. One pass each. Do not rerun a pass on the same decision. If a pass lacks a fact it needs, it says so; if that fact changes the pick, the Chair sends the decision to the user.
 
-Do not research before or during the council. Passes work from the brief, the profile and the log.
+Do not research before or during the council. Passes work from the brief, the profile and the log. Each pass is one bounded effort: if it cannot decide from the brief, it records a missing fact and does not research or loop. If the Chair cannot resolve the decision, send it to the user with the picks that exist. If the host offers a subagent facility, you may dispatch each pass to it; otherwise run the passes inline.
 
 ## 5. Act on the result
 

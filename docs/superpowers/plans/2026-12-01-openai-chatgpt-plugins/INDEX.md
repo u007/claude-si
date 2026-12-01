@@ -21,7 +21,7 @@ Per this repository's planning rules, this plan names files and functions; it do
 - Each OpenAI package has an independent version, starting at `0.1.0`.
 - Marketplace name is `si-plugins`; interface display name is `claude-si`.
 - Category is `Productivity`.
-- Manifests use `author.name` and `developerName` `claude-si maintainers`; the real publisher identity is a submission blocker.
+- Manifests use `author.name` and `developerName` `si maintainers`; the real publisher identity is a submission blocker.
 - No secrets, tokens, or personal paths.
 - Test runtime is `python3`; no Node.js build step.
 - Claude plugin folders, `.claude-plugin/marketplace.json`, and existing tests must not change; part 07 updates repository docs only.

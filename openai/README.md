@@ -17,6 +17,8 @@ The repository marketplace is `.agents/plugins/marketplace.json` (`name: si-plug
 
 `jev-guard`, `context-status` and `branch-indicator` have no OpenAI package. The first needs a PostToolUse hook and `TYPESAFE_API_KEY`; the other two are Claude Code statusline and hook features.
 
+`agentkit` is remote MCP. `/mcp` is the Claude path; ChatGPT uses the plugin directory after the AgentKit server work completes.
+
 ## Install
 
 In Codex CLI:
