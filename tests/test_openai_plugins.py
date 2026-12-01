@@ -208,6 +208,51 @@ class OpenAIPlugins(unittest.TestCase):
                     self.assertIn(needle, text)
 
 
+    def test_review_package(self):
+        package = ROOT / "openai" / "review"
+        self.assertTrue((package / "plugin.json").is_file())
+        skill = package / "skills" / "review-changes" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertEqual(skill_frontmatter(skill)["name"], "review-changes")
+        text = skill.read_text(encoding="utf-8")
+        for needle in (
+            "Fix differently",
+            "Ignore",
+            "Skip",
+            "references/review-checklist.md",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        checklist = skill.parent / "references" / "review-checklist.md"
+        self.assertTrue(checklist.is_file())
+        checklist_text = checklist.read_text(encoding="utf-8")
+        for needle in ("Critical", "Important", "Evidence"):
+            with self.subTest(checklist=needle):
+                self.assertIn(needle, checklist_text)
+        finish = package / "skills" / "finish-check" / "SKILL.md"
+        self.assertTrue(finish.is_file())
+        finish_text = finish.read_text(encoding="utf-8")
+        for needle in ("scripts/finish-check.sh", "POSIX"):
+            with self.subTest(finish=needle):
+                self.assertIn(needle, finish_text)
+        script = (
+            package
+            / "skills"
+            / "finish-check"
+            / "scripts"
+            / "finish-check.sh"
+        )
+        self.assertTrue(script.is_file())
+        self.assertTrue(script.read_text(encoding="utf-8").strip())
+        for banned in (
+            "code-reviewer",
+            "AskUserQuestion",
+            "$ARGUMENTS",
+            "Part B",
+        ):
+            with self.subTest(banned=banned):
+                self.assertNotIn(banned, text)
+
     def test_decisions_package(self):
         package = ROOT / "openai" / "decisions"
         self.assertTrue((package / "plugin.json").is_file())
