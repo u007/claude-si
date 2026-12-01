@@ -217,6 +217,20 @@ class OpenAIPlugins(unittest.TestCase):
                     self.assertIn(needle, text)
 
 
+    def test_agentkit_package(self):
+        package = ROOT / "openai" / "agentkit"
+        self.assertTrue((package / "plugin.json").is_file())
+        manifest = load_json(package / "plugin.json")
+        self.assertEqual(manifest["name"], "agentkit")
+        self.assertEqual(manifest["version"], "0.1.0")
+        self.assertFalse((package / "skills").exists())
+        mcp = load_json(package / "mcp.json")
+        server = mcp["mcpServers"]["agentkit"]
+        self.assertEqual(server["type"], "streamable-http")
+        self.assertEqual(server["url"], "https://closify.my/api/mcp")
+        auth = server["extensions"]["com.openai"]["auth"]
+        self.assertEqual(auth["type"], "oauth")
+
     def test_okf_package(self):
         package = ROOT / "openai" / "okf"
         self.assertTrue((package / "plugin.json").is_file())
