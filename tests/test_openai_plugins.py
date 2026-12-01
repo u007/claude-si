@@ -11,6 +11,15 @@ ROOT = Path(__file__).resolve().parent.parent
 GENERATOR = ROOT / "scripts" / "build_openai_plugins.py"
 PACKAGE_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
+OKF_BINARIES = [
+    "darwin/amd64/okf",
+    "darwin/arm64/okf",
+    "linux/amd64/okf",
+    "linux/arm64/okf",
+    "windows/amd64/okf.exe",
+    "windows/arm64/okf.exe",
+]
+
 RULE_ANCHORS = {
     "communication-style": ["Plain Language First", "brevity wins"],
     "working-principles": ["Flow Context", "AGENTS.md"],
@@ -207,6 +216,47 @@ class OpenAIPlugins(unittest.TestCase):
                 with self.subTest(skill=skill, needle=needle):
                     self.assertIn(needle, text)
 
+
+    def test_okf_package(self):
+        package = ROOT / "openai" / "okf"
+        self.assertTrue((package / "plugin.json").is_file())
+        skill = package / "skills" / "okf" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertEqual(skill_frontmatter(skill)["name"], "okf")
+        text = skill.read_text(encoding="utf-8")
+        for needle in (
+            "okf_version",
+            "scripts/okf.cmd",
+            "bin/",
+            "docs/index.md",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        self.assertTrue(
+            (package / "skills" / "okf" / "scripts" / "okf.cmd").is_file()
+        )
+        for relative in OKF_BINARIES:
+            with self.subTest(binary=relative):
+                self.assertTrue(
+                    (package / "skills" / "okf" / "bin" / relative).is_file()
+                )
+        for banned in (
+            "okf:context",
+            "okf:context-writer",
+            "CLAUDE_PLUGIN_ROOT",
+        ):
+            with self.subTest(banned=banned):
+                self.assertNotIn(banned, text)
+
+    def test_okf_binaries_match_source(self):
+        copied_root = ROOT / "openai" / "okf" / "skills" / "okf" / "bin"
+        source_root = ROOT / "okf" / "bin"
+        for relative in OKF_BINARIES:
+            with self.subTest(binary=relative):
+                copied = copied_root / relative
+                source = source_root / relative
+                self.assertTrue(copied.is_file(), copied)
+                self.assertEqual(copied.read_bytes(), source.read_bytes())
 
     def test_ocode_peers_package(self):
         package = ROOT / "openai" / "ocode-peers"
