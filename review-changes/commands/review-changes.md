@@ -21,13 +21,27 @@ If the arguments (or surrounding conversation) provide context about the goal, p
 
 ## A2. Dispatch
 
-**Inline fast path:** check the change set first (`git status` + `git diff --stat` per the Phase 1 scope rule). If it is entirely low-risk per the Phase 1 blast-radius definitions (comments, copy, isolated styling, test-only, clearly local refactors — no shared exports, contracts, or high/medium-risk files) AND under ~50 diff lines, skip the subagent: perform the review yourself inline following Part B's rules and report format, then continue at A3. Any doubt about risk classification → dispatch the subagent.
+**Inline fast path:** check the change set first (`git status` + `git diff --stat` per the Phase 1 scope rule). If it is entirely low-risk per the Phase 1 blast-radius definitions (comments, copy, isolated styling, test-only, clearly local refactors — no shared exports, contracts, or high/medium-risk files) AND under ~50 diff lines, skip the subagent: perform the review yourself inline following Part B's rules and report format, then continue at A2.5. Any doubt about risk classification → dispatch the subagent.
 
 Otherwise, check the size of the change set (`git diff --stat` for the scope determined by the Phase 1 rule). If it exceeds ~25 changed files or ~3000 diff lines, split it by subsystem/directory into 2–4 groups and dispatch one `code-reviewer` subagent per group in parallel (each briefing = full Part B plus a `## Scope` heading listing only that group's files); then merge the reports, renumbering findings sequentially across reports ordered by severity, and combining their Logic Changes lists into one. Otherwise spawn a single `code-reviewer` subagent with the full contents of Part B (plus Change Context if any). Wait for the report(s).
 
+When dispatching, the main agent lists each changed hunk's `file:start-end` range with a `logic`/`non-logic` tag (when unsure, tag `logic`) and passes that list to the subagent with Part B. This applies to both the single and the split dispatch; each split group receives only its own hunks.
+
+## A2.5. Evidence gate (main agent)
+
+Check every finding in the report (subagent or inline fast path) before relay:
+
+- Header carries `file:line` for the finding.
+- `Quote:` field is non-empty and quotes the exact source line.
+- `Issue:` or `Why it matters:` names a concrete input or situation and the wrong result.
+
+Drop any finding that fails all three checks. After dropping, renumber findings sequentially across the report ordered by severity, and add one line after Findings: `Dropped by evidence gate: <n> — <file:line + missing element>`. Update severity counts in Summary accordingly.
+
+The gate is mechanical — check fields only, never re-review the code. Re-reviewing is reconcile, which this plugin does not do.
+
 ## A3. Relay the report
 
-Print the subagent's report to the user unmodified.
+Print the gated report; apply no other changes.
 
 ## A4. Interactive Issue Resolution
 
@@ -243,9 +257,11 @@ Search for tests covering the changed behavior. Report: risky changed behavior w
 
 Contract risk → search all consumers. Duplication → search for the shared pattern. Doc mismatch → read and cite the exact section. Possible bug → keep digging until confirmed or disproven. Do not perform exhaustive repo-wide searches when the diff gives no reason to.
 
+Scope by hunk tag: hunks tagged `non-logic` receive only conventions/lean checks — do not apply the correctness, security, or performance checklists to them. Hunks tagged `logic` receive the full checklists. If there is no tag list (e.g. the inline fast path produced none), treat every hunk as `logic`.
+
 ## Evidence Standard
 
-Every finding must be backed by diff inspection, file read, search result, test inspection, or documentation read — specific enough that another reviewer could reproduce the conclusion. A bug finding names the concrete case: this input or situation leads to this wrong result. No case, no finding.
+Every finding must cite `file:line`, quote the exact line, and state the concrete case it proves. A bug finding names the concrete case: this input or situation leads to this wrong result. A conventions finding may instead name the documented rule it breaks and quote that rule. Back each finding with diff inspection, file read, search result, test inspection, or documentation read — specific enough that another reviewer could reproduce the conclusion. No case, no finding.
 
 A suggested fix is the smallest correction that works. Prefer one that deletes code; never propose a layer, framework or config the problem does not need.
 
@@ -273,6 +289,7 @@ Do not pad a clean review with empty sections.
 N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
    Issue: <precise description>
    Evidence: <tool-backed evidence, including doc names when relevant>
+   Quote: <exact source line>
    Why it matters: <concrete impact>
    Suggested fix: <concise, non-breaking correction>
    Recommended: [Fix|Ignore|Skip] — <brief reason>
