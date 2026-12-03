@@ -8,8 +8,9 @@ different scope). Each relevant entry is recommended once per session.
 
 Exit codes: 0 for silence or a recommendation, and for operational failures, which
 arrive as a notice in additionalContext. 1 for malformed hook input or an unreadable
-index or state file. Never 2: a UserPromptSubmit hook that exits 2 blocks the prompt.
+index file. Never 2: a UserPromptSubmit hook that exits 2 blocks the prompt.
 """
+import http.client
 import json
 import os
 import re
@@ -32,6 +33,8 @@ CANDIDATE_CAP = 30
 # shortcut: at most 5 docs per prompt, the rest wait for a later prompt, upgrade when a prompt needs more.
 RECOMMEND_MAX = 5
 TRANSCRIPT_WINDOW = 256 * 1024
+# shortcut: the history search reads at most the last 8 MiB of the transcript, upgrade when suggestions go missing after larger outputs.
+TRANSCRIPT_MAX_BYTES = 8 * 1024 * 1024
 STATE_DIR_NAME = "discovery-recommend"
 NOTICE_PREFIX = "discovery: "
 # shortcut: titles and summaries are capped at 160 characters, upgrade when a useful title is longer.
@@ -48,6 +51,11 @@ STOP_WORDS = {
 INDEX_LINE = re.compile(r"^- \[(.*?)\]\((.*?)\)(?: - (.*?))?( \(deprecated\))?$")
 TERM = re.compile(r"[^\W_]+")
 UNSAFE_SESSION_CHARS = re.compile(r"[^A-Za-z0-9_-]")
+# Claude Code writes injected text, such as skill bodies and compact summaries, as user records with these flags.
+HARNESS_FLAGS = ("isMeta", "isCompactSummary", "isVisibleInTranscriptOnly")
+# shortcut: unflagged harness text is recognised by these leading tags only, add a tag when Claude Code introduces one.
+HARNESS_TEXT = re.compile(
+    r"\s*<(?:task-notification|system-reminder|local-command-(?:caveat|stdout|stderr)|bash-(?:stdout|stderr))[ >]")
 
 
 def notice(text):
@@ -107,32 +115,49 @@ def rank_candidates(entries, recommended, task):
 
 
 def message_text(content):
-    """A plain string, or a list of blocks of which only `text` blocks are kept."""
+    """A plain string, or the `text` blocks of a list, without harness-injected text."""
     if content is None:
         return ""
     if isinstance(content, str):
-        return content
-    if isinstance(content, list):
+        parts = [content]
+    elif isinstance(content, list):
         parts = []
         for block in content:
             if not isinstance(block, dict):
                 raise ValueError("transcript content block is not an object")
             if block.get("type") == "text" and block.get("text"):
+                if not isinstance(block["text"], str):
+                    raise ValueError("transcript text block is not a string")
                 parts.append(block["text"])
-        return "\n".join(parts)
-    raise ValueError("unexpected message content in transcript")
+    else:
+        raise ValueError("unexpected message content in transcript")
+    return "\n".join(p for p in parts if not HARNESS_TEXT.match(p))
 
 
 def read_history_tail(path, max_chars):
-    """Last max_chars of user and assistant text. Tool calls and results are left out."""
+    """Last max_chars of user and assistant text. Tool calls, tool results and harness-injected text are left out.
+
+    The window doubles until it holds max_chars of that text, so a large entry does not hide earlier messages.
+    """
     with open(path, "rb") as f:
-        f.seek(0, os.SEEK_END)
-        start = max(0, f.tell() - TRANSCRIPT_WINDOW)
-        f.seek(start)
-        data = f.read()
-    fragments = data.split(b"\n")
-    if start > 0:
-        fragments = fragments[1:]  # the window may begin mid-line
+        size = f.seek(0, os.SEEK_END)
+        window = TRANSCRIPT_WINDOW
+        while True:
+            start = max(0, size - window)
+            f.seek(start)
+            fragments = f.read(size - start).split(b"\n")
+            if start > 0:
+                fragments = fragments[1:]  # the window may begin mid-line
+            newest_first, total = newest_messages(fragments, max_chars)
+            if total >= max_chars or start == 0 or window >= TRANSCRIPT_MAX_BYTES:
+                break
+            window *= 2
+    text = "\n".join(reversed(newest_first))
+    return text[-max_chars:] if len(text) > max_chars else text
+
+
+def newest_messages(fragments, max_chars):
+    """Conversation messages from transcript lines, newest first, until they hold max_chars. Returns (messages, size)."""
     newest_first = []
     total = 0
     for fragment in reversed(fragments):
@@ -147,6 +172,8 @@ def read_history_tail(path, max_chars):
         kind = record.get("type")
         if kind not in ("user", "assistant"):
             continue  # other record types may carry a message of another shape
+        if any(record.get(flag) for flag in HARNESS_FLAGS):
+            continue
         message = record.get("message")
         if not isinstance(message, dict):
             raise ValueError(f"transcript {kind} message is not an object")
@@ -155,8 +182,7 @@ def read_history_tail(path, max_chars):
             continue
         newest_first.append(f"{kind}: {text}")
         total += len(text)
-    text = "\n".join(reversed(newest_first))
-    return text[-max_chars:] if len(text) > max_chars else text
+    return newest_first, total
 
 
 def ensure_private_dir(directory):
@@ -215,7 +241,7 @@ def judge_question(entry):
 
 
 def post_judge(api_key, payload):
-    """POST one decision request to Jev. Raises OSError or ValueError on failure."""
+    """POST one decision request to Jev. Raises OSError, ValueError or HTTPException on failure."""
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         BASE_URL + "/systemone", data=body, method="POST",
@@ -223,7 +249,11 @@ def post_judge(api_key, payload):
                  "Content-Type": "application/json",
                  "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
-        return json.loads(r.read(RESPONSE_LIMIT).decode("utf-8"))
+        raw = r.read(RESPONSE_LIMIT)
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except RecursionError as e:
+        raise ValueError("response is nested too deeply") from e
 
 
 def valid_noul(answer):
@@ -278,6 +308,10 @@ def recommend(hook, project_dir, state_dir, api_key):
         prompt = ""
     try:
         history = read_history_tail(transcript_path, HISTORY_CHARS)
+    except FileNotFoundError:
+        # The first prompt of a new session arrives before Claude Code creates the transcript.
+        print("discovery: transcript not created yet; judging on the prompt alone.", file=sys.stderr)
+        history = ""
     except (OSError, ValueError) as e:
         return notice(f"could not read the transcript ({e}); docs were not checked.")
     try:
@@ -298,8 +332,9 @@ def recommend(hook, project_dir, state_dir, api_key):
     else:
         try:
             relevant, unchecked = judge_candidates(api_key, task, candidates)
-        except (OSError, ValueError) as e:
-            reason = f"Jev did not answer: {e}"
+        except (OSError, ValueError, http.client.HTTPException) as e:
+            # A bad status line is remote text, so it is made single-line and capped before it reaches context.
+            reason = f"Jev did not answer: {clean_text(str(e))}"
         else:
             judged, unjudged = relevant, unchecked
             if unchecked:

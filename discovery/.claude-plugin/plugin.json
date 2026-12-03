@@ -1,6 +1,6 @@
 {
   "name": "discovery",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "james" },
   "description": "Docs discovery: on each prompt, TypeSafe Jev judges which entries of docs/index.md (an OKF bundle) are relevant to the prompt and recent chat, and recommends the ones not already recommended this session."
 }

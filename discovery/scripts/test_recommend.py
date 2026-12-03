@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for recommend.py (stdlib unittest, no network: Jev is stubbed)."""
+import http.client
 import io
 import json
 import os
@@ -149,6 +150,25 @@ class Notices(Base):
         self.assertIn("503", text)
         self.assertIn("- docs/concepts/deploy.md", text)
 
+    def test_broken_http_responses_fail_open(self):
+        self.write_index()
+        errors = [http.client.BadStatusLine("garbled\nstatus"), http.client.IncompleteRead(b"")]
+        for i, err in enumerate(errors):
+            with self.subTest(type(err).__name__), mock.patch("urllib.request.urlopen", side_effect=err):
+                text, _ = self.run_recommend(self.hook(session=f"s{i}"), post=r.post_judge)
+                self.assertIn("Jev did not answer", text)
+                self.assertIn("Treat them as leads only", text)
+                self.assertIn('- docs/concepts/deploy.md: "Deploy pipeline"', text)
+                self.assertNotIn("garbled\n", text)
+
+    def test_over_nested_response_fails_open(self):
+        self.write_index()
+        deep = b"[" * 200000 + b"]" * 200000
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(deep)):
+            text, _ = self.run_recommend(post=r.post_judge)
+        self.assertIn("nested too deeply", text)
+        self.assertIn('- docs/concepts/deploy.md: "Deploy pipeline"', text)
+
     def test_unusable_answers_fail_open_for_those_docs(self):
         self.write_index()
         text, _ = self.run_recommend(post=stub_post(lambda q: {"type": "choice", "choice": "maybe"}))
@@ -263,6 +283,18 @@ class Request(Base):
         self.run_recommend(post=stub_post(calls=calls))
         self.assertEqual(calls[0]["payload"]["model"], "jev-1.14.0")
 
+    def test_transcript_not_created_yet_judges_the_prompt_alone(self):
+        self.write_index()
+        missing = str(Path(self.tmp.name) / "not-yet.jsonl")
+        calls = []
+        err = io.StringIO()
+        with redirect_stderr(err):
+            text, _ = self.run_recommend(self.hook(transcript=missing), post=stub_post(calls=calls))
+        self.assertEqual(calls[0]["payload"]["state"]["task"], "deploy a release")
+        self.assertIn('- docs/concepts/deploy.md: "Deploy pipeline"', text)
+        self.assertNotIn("could not read the transcript", text)
+        self.assertIn("transcript not created yet", err.getvalue())
+
     def test_task_is_prompt_plus_history_without_tool_output(self):
         self.write_index()
         transcript = self.write_transcript(
@@ -279,6 +311,24 @@ class Request(Base):
         self.assertNotIn("TOOL_OUTPUT_MARKER", task)
         self.assertNotIn("THINKING_MARKER", task)
 
+    def test_harness_injected_text_is_not_sent(self):
+        self.write_index()
+        transcript = self.write_transcript(
+            '{"type":"user","message":{"role":"user","content":"ship the staging release"}}',
+            '{"type":"user","isMeta":true,"message":{"content":[{"type":"text","text":"SKILL_MARKER"}]}}',
+            '{"type":"user","isCompactSummary":true,"message":{"content":"SUMMARY_MARKER"}}',
+            '{"type":"user","isVisibleInTranscriptOnly":true,"message":{"content":"HIDDEN_MARKER"}}',
+            '{"type":"user","message":{"content":"<task-notification>NOTICE_MARKER</task-notification>"}}',
+            '{"type":"user","message":{"content":"<local-command-stdout>OUTPUT_MARKER</local-command-stdout>"}}',
+            '{"type":"user","message":{"content":"<bash-stdout>SHELL_MARKER</bash-stdout>"}}',
+            '{"type":"user","message":{"content":[{"type":"text","text":"<system-reminder>REMINDER_MARKER</system-reminder>"},'
+            '{"type":"text","text":"and check the pipeline"}]}}',
+        )
+        calls = []
+        self.run_recommend(self.hook(transcript=transcript, prompt="go"), post=stub_post(calls=calls))
+        self.assertEqual(calls[0]["payload"]["state"]["task"],
+                         "go\n\nuser: ship the staging release\nuser: and check the pipeline")
+
     def test_history_keeps_only_the_tail(self):
         self.write_index()
         old = '{"type":"user","message":{"role":"user","content":"OLD_MARKER ' + "x" * 5000 + '"}}'
@@ -294,6 +344,17 @@ class Request(Base):
         transcript = self.write_transcript(*([filler] * 400), '{"type":"user","message":{"role":"user","content":"latest question"}}')
         self.assertEqual(r.read_history_tail(transcript, r.HISTORY_CHARS), "user: latest question")
 
+    def tool_output_line(self, size):
+        return '{"type":"user","message":{"content":[{"type":"tool_result","content":"' + "x" * size + '"}]}}'
+
+    def test_large_entry_does_not_hide_earlier_messages(self):
+        transcript = self.write_transcript(USER_LINE, self.tool_output_line(r.TRANSCRIPT_WINDOW * 3))
+        self.assertEqual(r.read_history_tail(transcript, r.HISTORY_CHARS), "user: how do I deploy a release")
+
+    def test_history_search_stops_at_the_maximum(self):
+        transcript = self.write_transcript(USER_LINE, self.tool_output_line(r.TRANSCRIPT_MAX_BYTES))
+        self.assertEqual(r.read_history_tail(transcript, r.HISTORY_CHARS), "")
+
     def test_non_message_records_with_other_shapes_are_ignored(self):
         transcript = self.write_transcript(
             '{"type":"attachment","message":"not an object"}',
@@ -306,6 +367,13 @@ class Request(Base):
         self.write_index()
         text, p = self.run_recommend(self.hook(transcript=self.write_transcript('{"type":"user","message":"bad"}')))
         self.assertIn("could not read the transcript", text)
+        p.assert_not_called()
+
+    def test_non_string_text_block_is_notice(self):
+        self.write_index()
+        transcript = self.write_transcript('{"type":"user","message":{"content":[{"type":"text","text":5}]}}')
+        text, p = self.run_recommend(self.hook(transcript=transcript))
+        self.assertIn("transcript text block is not a string", text)
         p.assert_not_called()
 
     def test_transcript_not_json_is_notice(self):
