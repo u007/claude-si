@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding fifteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding sixteen plugins (`context-status`, `jev-guard`, `okf`, `discovery`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -27,6 +27,9 @@ python3 context-status/bin/test_context_statusline.py ModelSegment.test_shows_mo
 
 # Validate marketplace + every plugin manifest (exit 1 on errors; add --strict for CI)
 claude plugin validate .
+
+# discovery: docs-discovery hook (stdlib unittest, Jev is stubbed)
+python3 discovery/scripts/test_recommend.py
 
 # rule-pack plugins (communication-style, working-principles, code-quality, git-safety, frontend-standards, lean-changes) and decisions
 python3 tests/test_rule_plugins.py
@@ -102,6 +105,17 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - The script is POSIX `sh` and read-only. It reports placeholder markers in source/config files (`*.md`/`*.txt` and `TODO.md` are skipped so prose does not trip the patterns), world-readable secret/DB files (templates such as `.env.example` are excluded), and processes plus listening ports owned by the project. Exit 0 means clean and every check ran; 1 means review or could not verify; 2 usage error.
 - Adapted from AICodeKing's Fable-Cheap (MIT; attribution in the script header and `code-quality/README.md`). Keep the `TODO.md` skip in step with the rule that tracked deferrals go in `TODO.md`.
 
+### discovery: docs discovery on each prompt
+
+- `scripts/recommend.py` is the UserPromptSubmit hook (`hooks/hooks.json`, timeout 15). Python stdlib only, like `jev-guard`. Installing the plugin is the opt-in; there is no flag.
+- It runs only when `docs/index.md` has an `okf_version` marker at column 0 inside the frontmatter. Otherwise it is silent.
+- Candidates are lexically prefiltered from the index entries (title 3, description 2, capped at 30 by a `shortcut:` comment). One `/systemone` request holds one `noul` question per candidate, with the model pinned to `jev-1.14.0` (ocode's catalog: `jev-latest`, `jev-1.14.0`, `jev-1.13.0`; never use `latest`). A candidate is relevant when its noul is at least 0.5 (ocode's `NOUL_FLOOR`). A missing, non-`noul`, bool or out-of-range answer is not a score: that candidate is recommended unjudged.
+- The transcript is read from its tail in binary. Only `user` and `assistant` records are decoded further, so other record types with other `message` shapes never fail the read. `tool_use`, `tool_result` and `thinking` blocks are excluded.
+- Dedupe is per session in `tempfile.gettempdir()/discovery-recommend/<sanitized session_id>.json`, written through a temp file and `os.replace`.
+- Exit codes: 0 for silence, a recommendation, or a notice. 1 for malformed input or an unreadable index or state file. Never 2, which would block the prompt.
+- Fail open on Jev failures (decided by the user): no key, a judge transport error, or an unusable answer recommends the lexical candidates unjudged, labelled "not judged by Jev". This matches ocode's discovery, which keeps every candidate when the judge is off. Not a Jev failure, so still a notice: no `session_id`, no `transcript_path`, unreadable transcript or state. Keep the labelled wording in step with the README.
+- Its own `.env.example` holds the `TYPESAFE_API_KEY` placeholder. Under ocode the payload has no `transcript_path`, so each prompt gets a "no transcript_path" notice.
+
 ### review-changes: review command
 
 - One file, `commands/review-changes.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
@@ -143,7 +157,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Six packages: `engineering-rules`, `decisions`, `review`, `agentkit`, `ocode-peers`, `okf`. The repo marketplace is `.agents/plugins/marketplace.json` (`name: si-plugins`, display `claude-si`).
 - `scripts/build_openai_plugins.py` derives the seven `engineering-rules` skills from the Claude rule files. It neutralizes provider wording, asserts no `claude` or `CLAUDE_PLUGIN_ROOT` remains, and `--check` fails on drift. Generated files are committed: installs copy the repo and never build.
 - Invariants: no `hooks/` or hooks key; no Claude product names in `plugin.json`, `mcp.json`, or `skills/**/*.md`; portable paths only; independent package versions starting at 0.1.0.
-- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
+- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `discovery` (UserPromptSubmit hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
 - `tests/test_openai_plugins.py` validates generation drift, manifests, skills, the marketplace, no hooks, provider neutrality, `agentkit` MCP, `okf` binaries, and rule anchors.
 - Install and submission status: `openai/README.md`. External blockers: `TODO.md`.
 

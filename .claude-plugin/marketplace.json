@@ -92,6 +92,12 @@
       "source": "./agentkit",
       "version": "0.1.0",
       "description": "AgentKit CRM tools (clients, policies, referrals, users, crawl) as a remote MCP server with OAuth."
+    },
+    {
+      "name": "discovery",
+      "source": "./discovery",
+      "version": "0.1.0",
+      "description": "Docs discovery for OKF bundles: on each prompt, TypeSafe Jev judges which docs/index.md entries are relevant to the prompt and recent chat, and recommends each once per session. Needs TYPESAFE_API_KEY and python3."
     }
   ]
 }
