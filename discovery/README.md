@@ -26,7 +26,7 @@ Candidates are chosen locally by word overlap with the prompt and chat: title hi
 
 ## What Claude sees
 
-- Relevant docs, as `- docs/<path>: "<title>"`, added to context. Titles are quoted and capped at 160 characters on one line. Entries whose path is absolute or leaves `docs/` are dropped. Read the ones that apply.
+- Relevant docs, as `- docs/<path>: "<title>"`, added to context. Titles are quoted and capped at 160 characters on one line. Entries are dropped unless the path is a plain `.md` path of ASCII letters, digits, `.`, `_`, `-` and `/`, and it stays inside `docs/`. Read the ones that apply.
 - At most 5 per prompt. The rest wait for a later prompt.
 - Fail open on Jev failures. When Jev is unavailable (no key, a transport error, or no usable answer for a doc), the word-overlap candidates are still recommended, labelled "not judged by Jev", and Claude is told to treat them as leads only.
 - Notices for problems that are not Jev failures: no session id, no transcript path, an unreadable transcript or state file. These produce no recommendations.

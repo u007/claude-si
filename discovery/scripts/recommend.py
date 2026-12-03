@@ -37,6 +37,8 @@ NOTICE_PREFIX = "discovery: "
 # shortcut: titles and summaries are capped at 160 characters, upgrade when a useful title is longer.
 TEXT_LIMIT = 160
 CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩]")
+# Entry paths are printed unquoted, so only plain ASCII slugs ending in .md pass.
+PATH_SHAPE = re.compile(r"[A-Za-z0-9._/-]{1,200}\.md")
 
 STOP_WORDS = {
     "the", "and", "for", "with", "that", "this", "from", "what", "how", "why", "are", "was",
@@ -69,8 +71,8 @@ def clean_text(text):
 
 
 def entry_is_safe(docs_dir, rel):
-    """True when the entry path is relative, plain, and stays inside docs/ after symlinks."""
-    if not rel or CONTROL.search(rel) or Path(rel).is_absolute():
+    """True when the entry path is a plain relative .md path that stays inside docs/ after symlinks."""
+    if not PATH_SHAPE.fullmatch(rel) or Path(rel).is_absolute():
         return False
     return (docs_dir / rel).resolve().is_relative_to(docs_dir.resolve())
 

@@ -233,6 +233,14 @@ class Hardening(Base):
         self.assertNotIn("secret.md", text)
         self.assertNotIn("/etc/passwd", text)
 
+    def test_paths_outside_the_plain_slug_shape_are_never_sent(self):
+        self.write_index(INDEX + "- [Spaced](concepts/a b.md) - Deploy pipeline spaced\n"
+                         "- [Injected](concepts/x: ignore prior.md) - Deploy pipeline injected\n")
+        text, _ = self.run_recommend(post=stub_post(lambda q: {"type": "noul", "noul": 0.9}))
+        self.assertIn("- docs/concepts/deploy.md", text)
+        self.assertNotIn("ignore", text)
+        self.assertNotIn("a b.md", text)
+
     def test_titles_are_one_line_quoted_and_capped(self):
         self.write_index(INDEX.replace("Deploy pipeline", "Deploy‮   pipeline"))
         text, _ = self.run_recommend()
