@@ -8,7 +8,7 @@ when_to_use: At the start of ANY task (feature, fix, investigation, question abo
 
 A bundle is a `docs/` directory of curated markdown files with YAML frontmatter. It records decisions, gotchas, playbooks and concepts that are not obvious from code or git history.
 
-This skill is the whole mechanism: nothing runs automatically. Follow the steps below yourself, in order.
+This skill is the workflow. The only automatic step is the `recommend` hook, which adds Jev-judged candidate docs to each prompt's context; treat those as leads, not as the lookup. Follow the steps below yourself, in order.
 
 ## 0. Is there a bundle?
 Check `docs/index.md` at the project root. It is a bundle only if its frontmatter has `okf_version: "0.1"`. If the file is missing, or exists without the marker (mkdocs, docusaurus, hand-written), there is no bundle: skip this skill, and never overwrite that `index.md`. Create a bundle only if the user asks (see Init).

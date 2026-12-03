@@ -1,6 +1,7 @@
 package okf
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -8,7 +9,7 @@ import (
 	"time"
 )
 
-const usageText = "usage: okf <docs-dir> index | log <Action> <doc-path> <summary> | remind\n"
+const usageText = "usage: okf <docs-dir> index | log <Action> <doc-path> <summary> | remind | recommend\n"
 
 func Run(args []string, stdout, stderr io.Writer) int {
 	return run(args, stdout, stderr, time.Now())
@@ -17,6 +18,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 func run(args []string, stdout, stderr io.Writer, now time.Time) int {
 	if len(args) == 1 && args[0] == "remind" {
 		return runReminder(stdout, stderr)
+	}
+	if len(args) == 1 && args[0] == "recommend" {
+		return runRecommend(os.Stdin, stdout, stderr)
 	}
 	if len(args) == 2 && args[1] == "index" {
 		if err := RegenerateIndex(args[0]); err != nil {
@@ -38,15 +42,52 @@ func run(args []string, stdout, stderr io.Writer, now time.Time) int {
 	return 2
 }
 
+func projectDirectory() (string, error) {
+	if dir, ok := os.LookupEnv("CLAUDE_PROJECT_DIR"); ok {
+		return dir, nil
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", fmt.Errorf("okf: cannot determine project directory: %w", err)
+	}
+	return dir, nil
+}
+
+// runRecommend is the UserPromptSubmit hook. It prints the hook JSON only when
+// there is something to tell Claude.
+func runRecommend(stdin io.Reader, stdout, stderr io.Writer) int {
+	projectDir, err := projectDirectory()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	text, err := Recommend(projectDir, filepath.Join(os.TempDir(), recommendStateDir), stdin)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if text == "" {
+		return 0
+	}
+	payload, err := json.Marshal(map[string]any{
+		"hookSpecificOutput": map[string]string{
+			"hookEventName":     "UserPromptSubmit",
+			"additionalContext": text,
+		},
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "okf recommend: cannot encode hook output: %v\n", err)
+		return 1
+	}
+	fmt.Fprintln(stdout, string(payload))
+	return 0
+}
+
 func runReminder(stdout, stderr io.Writer) int {
-	projectDir, ok := os.LookupEnv("CLAUDE_PROJECT_DIR")
-	if !ok {
-		var err error
-		projectDir, err = os.Getwd()
-		if err != nil {
-			fmt.Fprintf(stderr, "okf: cannot determine project directory: %v\n", err)
-			return 1
-		}
+	projectDir, err := projectDirectory()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
 	}
 	text, found, err := Reminder(projectDir)
 	if err != nil {
