@@ -210,15 +210,22 @@ N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
    Evidence: <tool-backed evidence, including doc names when relevant>
    Why it matters: <concrete impact>
    Suggested fix: <concise, non-breaking correction>
+   Fix logic: (marked findings only)
+     + Adds: <behavior the fix adds>
+     - Removes: <behavior the fix removes>
    Recommended: [Fix|Ignore|Skip] — <brief reason>
 ```
 
-A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`. Its `Recommended` is `Ignore` by default, because the author wrote the change on purpose; `Fix` only when the case shows the new logic is wrong. Every other finding has no marker.
+A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`. Its `Recommended` is `Ignore` by default, because the author wrote the change on purpose; `Fix` only when the case shows the new logic is wrong.
+
+A finding whose suggested fix changes runtime behavior without undoing a change in the diff puts `(changes-logic)` there instead. A fix that changes no behavior (a test, comment, rename or pure refactor) gets neither marker. Never both.
+
+Every finding marked `(reversal)` or `(changes-logic)` also lists the logic its fix changes, after `Suggested fix`: one `+ Adds: …` line per behavior the fix adds and one `- Removes: …` line per behavior it removes, in plain words. Replaced logic gets both lines. Unmarked findings have no such list.
 
 5. **Docs Checked** — docs read and each extracted project rule with its verdict (satisfied / violated / not applicable). If no additional docs were relevant, say so.
 6. **Breaking Change Register** — `No breaking changes detected.` or each breaking risk with affected symbols and verified callers.
 7. **Test Gaps** — cross-reference only: `See Findings N, M.` or `No meaningful test gaps.` (the gaps themselves live in Findings).
-8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the count of reversal findings, residual risks.
+8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the counts of reversal and changes-logic findings, residual risks.
 9. **Logic Changes** — see below
 
 Positive notes: mention strong decisions only when directly verified, inside the Verdict.

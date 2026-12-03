@@ -118,10 +118,10 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Fail open on Jev failures (decided by the user): no key, a judge transport error, or an unusable answer recommends the lexical candidates unjudged, labelled "not judged by Jev". This matches ocode's discovery, which keeps every candidate when the judge is off. Not a Jev failure, so still a notice: no `session_id`, no `transcript_path`, unreadable transcript or state. Keep the labelled wording in step with the README.
 - Its own `.env.example` holds the `TYPESAFE_API_KEY` placeholder. Under ocode the payload has no `transcript_path`, so each prompt gets a "no transcript_path" notice.
 
-### review-changes: review command
+### review-changes: review skill
 
-- One file, `commands/review-changes.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
-- It is a command, not a skill, so ocode loads it too (ocode loads plugin `commands/*.md`). ocode substitutes `$ARGUMENTS` like its own `{{args}}`; an older ocode build drops the argument.
+- One file, `skills/review-changes/SKILL.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
+- It is a skill (user decision), not a command. ocode loads it as `review-changes:review-changes`; a user or project skill named `review-changes` keeps the plain name.
 - Its lean checks (Phase 3, DRY section, Evidence Standard) state the review side of the `lean-changes` rules. When one changes, check the other.
 
 ### decisions: decision council
@@ -161,6 +161,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Invariants: no `hooks/` or hooks key; no Claude product names in `plugin.json`, `mcp.json`, or `skills/**/*.md`; portable paths only; independent package versions starting at 0.1.0.
 - Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `discovery` (UserPromptSubmit hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
 - `tests/test_openai_plugins.py` validates generation drift, manifests, skills, the marketplace, no hooks, provider neutrality, `agentkit` MCP, `okf` binaries, and rule anchors.
+- `openai/review/skills/review-changes/` is a hand-maintained copy of `review-changes/skills/review-changes/`, not generated. The test checks its structure and frontmatter, not its content, so a change to either copy (SKILL.md or `references/review-checklist.md`) must be applied to the other by hand. The `openai/` package version is independent of the Claude plugin version.
 - Install and submission status: `openai/README.md`. External blockers: `TODO.md`.
 
 ## Conventions specific to this repo

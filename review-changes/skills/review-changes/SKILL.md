@@ -1,10 +1,11 @@
 ---
-description: Deep review of the active change set (staged/unstaged/committed) via code-reviewer subagent, then interactive issue-by-issue resolution with the user
+name: review-changes
+description: Deep review of the active change set (staged/unstaged/committed) via code-reviewer subagent, then interactive issue-by-issue resolution with the user. Use when the user asks to review changes, a diff, a commit or a branch.
 ---
 
 # Review Changes Workflow
 
-This command has two parts with different executors:
+This skill has two parts with different executors:
 
 - **Part A — Orchestration & Resolution**: run by YOU (the main agent). Subagents cannot talk to the user, so all interactive steps stay here.
 - **Part B — Subagent Briefing**: delegate to the `code-reviewer` subagent via the Task tool. Pass everything under "Part B" as the task description. Do not perform the deep review yourself.
@@ -15,7 +16,7 @@ This command has two parts with different executors:
 
 ## A1. Gather context
 
-Arguments passed to this command: `$ARGUMENTS`
+Arguments passed to this skill: `$ARGUMENTS`
 
 If the arguments (or surrounding conversation) provide context about the goal, purpose, a plan file, or an explicit review scope (e.g. `HEAD~3`, a branch name, specific paths), include it verbatim at the top of the subagent's task description under a `## Change Context` heading. An explicit scope overrides the default scope rule in Phase 1.
 
@@ -47,7 +48,7 @@ Print the gated report; apply no other changes.
 
 If the report has no actionable issues, stop here — do not ask questions with no context.
 
-If there are Critical or Important findings (test gaps arrive as numbered Important findings), walk them one at a time starting from issue 1 (the report already contains full details for each — do not reprint them in bulk). The `(reversal)` findings come last in the walk, as the report lists them.
+If there are Critical or Important findings (test gaps arrive as numbered Important findings), walk them one at a time starting from issue 1 (the report already contains full details for each — do not reprint them in bulk). The `(reversal)` findings come last in the walk, as the report lists them. With each `(reversal)` or `(changes-logic)` finding, show its marker and `Fix logic` lines above the menu.
 
 If the `AskUserQuestion` tool is available, present each issue through it: question = `Issue [N/M] — <severity> — path/to/file.ts:42 — <one-line description>` plus the suggested fix, options = Fix it (place first and mark "(Recommended)" when that is the recommendation), Fix it differently, Ignore (with reason), Skip. Otherwise fall back to this text menu:
 
@@ -301,15 +302,22 @@ N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
    Quote: <exact source line>
    Why it matters: <concrete impact>
    Suggested fix: <concise, non-breaking correction>
+   Fix logic: (marked findings only)
+     + Adds: <behavior the fix adds>
+     - Removes: <behavior the fix removes>
    Recommended: [Fix|Ignore|Skip] — <brief reason>
 ```
 
-A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`. Every other finding has no marker.
+A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`.
+
+A finding whose suggested fix changes runtime behavior without undoing a change in the diff puts `(changes-logic)` there instead. A fix that changes no behavior (a test, comment, rename or pure refactor) gets neither marker. Never both.
+
+Every finding marked `(reversal)` or `(changes-logic)` also lists the logic its fix changes, after `Suggested fix`: one `+ Adds: …` line per behavior the fix adds and one `- Removes: …` line per behavior it removes, in plain words. Replaced logic gets both lines. Unmarked findings have no such list.
 
 5. **Docs Checked** — docs read and each extracted project rule with its verdict (satisfied / violated / not applicable). If no additional docs were relevant, say so.
 6. **Breaking Change Register** — `No breaking changes detected.` or each breaking risk with affected symbols and verified callers.
 7. **Test Gaps** — cross-reference only: `See Findings N, M.` or `No meaningful test gaps.` (the gaps themselves live in Findings).
-8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the count of reversal findings, residual risks.
+8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the counts of reversal and changes-logic findings, residual risks.
 9. **Logic Changes** — see below
 
 Positive notes: mention strong decisions only when directly verified, inside the Verdict.
