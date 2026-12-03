@@ -26,7 +26,7 @@ Candidates are chosen locally by word overlap with the prompt and chat: title hi
 
 ## What Claude sees
 
-- Relevant docs, as `- docs/<path>: <title>`, added to context. Read the ones that apply.
+- Relevant docs, as `- docs/<path>: "<title>"`, added to context. Titles are quoted and capped at 160 characters on one line. Entries whose path is absolute or leaves `docs/` are dropped. Read the ones that apply.
 - At most 5 per prompt. The rest wait for a later prompt.
 - Fail open on Jev failures. When Jev is unavailable (no key, a transport error, or no usable answer for a doc), the word-overlap candidates are still recommended, labelled "not judged by Jev", and Claude is told to treat them as leads only.
 - Notices for problems that are not Jev failures: no session id, no transcript path, an unreadable transcript or state file. These produce no recommendations.
@@ -37,7 +37,7 @@ One `noul` question per candidate, in one request, with the model pinned to `jev
 
 ## State
 
-Recommended paths per session live in `<temp dir>/discovery-recommend/<session id>.json`. Nothing else is written.
+Recommended paths per session live in `<temp dir>/discovery-recommend-<uid>/<session id>.json`. The directory must be owned by the current user with mode 0700, or the hook reports a notice and checks no docs. Nothing else is written.
 
 ## Exit codes
 
