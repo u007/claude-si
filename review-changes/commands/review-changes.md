@@ -23,9 +23,9 @@ If the arguments (or surrounding conversation) provide context about the goal, p
 
 **Inline fast path:** check the change set first (`git status` + `git diff --stat` per the Phase 1 scope rule). If it is entirely low-risk per the Phase 1 blast-radius definitions (comments, copy, isolated styling, test-only, clearly local refactors — no shared exports, contracts, or high/medium-risk files) AND under ~50 diff lines, skip the subagent: perform the review yourself inline following Part B's rules and report format, then continue at A2.5. Any doubt about risk classification → dispatch the subagent.
 
-Otherwise, check the size of the change set (`git diff --stat` for the scope determined by the Phase 1 rule). If it exceeds ~25 changed files or ~3000 diff lines, split it by subsystem/directory into 2–4 groups and dispatch one `code-reviewer` subagent per group in parallel (each briefing = full Part B plus a `## Scope` heading listing only that group's files); then merge the reports, renumbering findings sequentially across reports ordered by severity, and combining their Logic Changes lists into one. Otherwise spawn a single `code-reviewer` subagent with the full contents of Part B (plus Change Context if any). Wait for the report(s).
+Otherwise, check the size of the change set (`git diff --stat` for the scope determined by the Phase 1 rule). If it exceeds ~25 changed files or ~3000 diff lines, split it by subsystem/directory into 2–4 groups and dispatch one `code-reviewer` subagent per group in parallel (each briefing = full Part B plus a `## Scope` heading listing only that group's files); then merge the reports, renumbering findings sequentially across reports ordered by severity with the reversal findings last, and combining their Logic Changes lists into one. Otherwise spawn a single `code-reviewer` subagent with the full contents of Part B (plus Change Context if any). Wait for the report(s).
 
-When dispatching, the main agent lists each changed hunk's `file:start-end` range with a `logic`/`non-logic` tag (when unsure, tag `logic`) and passes that list to the subagent with Part B. This applies to both the single and the split dispatch; each split group receives only its own hunks.
+When dispatching, the main agent lists each changed hunk's `file:start-end` range with a `logic`/`non-logic` tag (when unsure, tag `logic`) and states the intent of each logic change in one sentence (Part B, Phase 3), then passes that list to the subagent with Part B. This applies to both the single and the split dispatch; each split group receives only its own hunks. The inline fast path states the same intent before it reviews.
 
 ## A2.5. Evidence gate (main agent)
 
@@ -35,7 +35,7 @@ Check every finding in the report (subagent or inline fast path) before relay:
 - `Quote:` field is non-empty and quotes the exact source line.
 - `Issue:` or `Why it matters:` names a concrete input or situation and the wrong result.
 
-Drop any finding that fails all three checks. After dropping, renumber findings sequentially across the report ordered by severity, and add one line after Findings: `Dropped by evidence gate: <n> — <file:line + missing element>`. Update severity counts in Summary accordingly.
+Drop any finding that fails all three checks. After dropping, renumber findings sequentially across the report ordered by severity, with the `(reversal)` findings last as one group, and add one line after Findings: `Dropped by evidence gate: <n> — <file:line + missing element>`. Update severity counts in Summary accordingly.
 
 The gate is mechanical — check fields only, never re-review the code. Re-reviewing is reconcile, which this plugin does not do.
 
@@ -47,7 +47,7 @@ Print the gated report; apply no other changes.
 
 If the report has no actionable issues, stop here — do not ask questions with no context.
 
-If there are Critical or Important findings (test gaps arrive as numbered Important findings), walk them one at a time starting from issue 1 (the report already contains full details for each — do not reprint them in bulk).
+If there are Critical or Important findings (test gaps arrive as numbered Important findings), walk them one at a time starting from issue 1 (the report already contains full details for each — do not reprint them in bulk). The `(reversal)` findings come last in the walk, as the report lists them.
 
 If the `AskUserQuestion` tool is available, present each issue through it: question = `Issue [N/M] — <severity> — path/to/file.ts:42 — <one-line description>` plus the suggested fix, options = Fix it (place first and mark "(Recommended)" when that is the recommendation), Fix it differently, Ignore (with reason), Skip. Otherwise fall back to this text menu:
 
@@ -63,11 +63,11 @@ Recommended: [Fix|Ignore|Skip] — <brief reason>
   [S] Skip — move on without action
 ```
 
-`Recommended` guidance: `[Fix]` for bugs, security, breaking changes, rule violations. `[Ignore]` when valid but low-impact and documenting the reason suffices. `[Skip]` only for pure style preferences. (`[C]` is a user choice, never a recommendation.)
+`Recommended` guidance: `[Fix]` for bugs, security, breaking changes, rule violations. `[Ignore]` when valid but low-impact and documenting the reason suffices. `[Skip]` only for pure style preferences. For a `(reversal)` finding: `[Ignore]` by default, because the author wrote the change on purpose; `[Fix]` only when the case shows the new logic is wrong. (`[C]` is a user choice, never a recommendation.)
 
 Wait for the user's response before moving to the next issue.
 
-Suggestion-severity findings are not walked. After the Critical/Important walk, ask once whether the user wants to address any of the listed Suggestions; if yes, walk the chosen ones with the same menu.
+Suggestion-severity findings are not walked, except `(reversal)` findings: walk every reversal finding after the Critical/Important walk, whatever its severity. Then ask once whether the user wants to address any of the other listed Suggestions; if yes, walk the chosen ones with the same menu.
 
 **Handling responses:**
 
@@ -152,6 +152,8 @@ For medium- and high-risk changes:
 **Project-specific scope beats generic assumptions.** Do not assume Drizzle, Prisma, or any specific ORM/framework unless docs or code confirm it. For DB changes, check the actual migration runner and safety rules in use. Do not claim a change violates or follows a pattern unless you read the relevant doc section.
 
 ## Phase 3: Challenge the Change Itself
+
+First, state the intent of each logic change in one sentence: what the code now does and why the author likely wants it. Judge every change against that intent, never against the code it replaced. A difference from the previous code is not a defect, and the author may want exactly that logic. Never propose undoing a logic change unless the case shows its new logic gives a wrong result; such a proposal is a reversal fix (Phase 4).
 
 Before line-level bug hunting, answer bluntly:
 
@@ -249,6 +251,13 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Goroutines, async tasks, or event handlers without panic recovery → process crash or unhandled rejection in production.
 - A failing optional dependency that fails the whole request, or a failing required one that degrades silently. Follow the project's error-handling rule.
 
+### Reversal Fixes
+
+A finding is a reversal when its suggested fix would undo a logic change in the diff: restore removed or replaced logic, or invert a condition, default, branch order or comparison that the change made. Apply to logic findings only. Tag it `(reversal)` even when the fix is for a real bug, because it asks the author to undo their change.
+
+- The case must show the new logic gives a wrong result against the change's intent: with input X the result is B, and the intent is A. Cite the intent sentence and the lines. Without that case it is not a finding.
+- If the change matches its intent, do not propose undoing it. Propose a fix that keeps the change, or drop the finding.
+
 ### Tests
 
 Search for tests covering the changed behavior. Report: risky changed behavior with no coverage, tests that no longer match actual behavior, missing regression tests for bugs you found. Emit each meaningful test gap as a numbered Finding (severity Important) in the standard format — `Suggested fix` names the test to add — so the main agent can walk it interactively.
@@ -283,7 +292,7 @@ Do not pad a clean review with empty sections.
 1. **Change Goal** (only if Change Context was provided)
 2. **Plan Gaps** (only if a plan/spec was provided) — every missing or partial item, or "All plan items implemented."
 3. **Verdict** — direct assessment: well-scoped, overbuilt, redundant, or non-compliant with documented patterns
-4. **Findings** — ordered by severity (Critical → Important → Suggestion), numbered sequentially. Each finding uses exactly this format (the main agent replays these interactively — completeness here matters):
+4. **Findings** — ordered by severity (Critical → Important → Suggestion), numbered sequentially. Reversal findings come last as one group, still ordered by severity, and their numbers continue after the others. Each finding uses exactly this format (the main agent replays these interactively — completeness here matters):
 
 ```text
 N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
@@ -295,10 +304,12 @@ N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
    Recommended: [Fix|Ignore|Skip] — <brief reason>
 ```
 
+A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`. Every other finding has no marker.
+
 5. **Docs Checked** — docs read and each extracted project rule with its verdict (satisfied / violated / not applicable). If no additional docs were relevant, say so.
 6. **Breaking Change Register** — `No breaking changes detected.` or each breaking risk with affected symbols and verified callers.
 7. **Test Gaps** — cross-reference only: `See Findings N, M.` or `No meaningful test gaps.` (the gaps themselves live in Findings).
-8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, residual risks.
+8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the count of reversal findings, residual risks.
 9. **Logic Changes** — see below
 
 Positive notes: mention strong decisions only when directly verified, inside the Verdict.

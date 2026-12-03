@@ -65,6 +65,8 @@ For medium- and high-risk changes:
 
 ## Phase 3: Challenge the Change Itself
 
+First, state the intent of each logic change in one sentence: what the code now does and why the author likely wants it. Judge every change against that intent, never against the code it replaced. A difference from the previous code is not a defect, and the author may want exactly that logic. Never propose undoing a logic change unless the case shows its new logic gives a wrong result; such a proposal is a reversal fix (Phase 4).
+
 Before line-level bug hunting, answer bluntly:
 
 1. Does this change solve a real problem?
@@ -161,6 +163,13 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Goroutines, async tasks, or event handlers without panic recovery → process crash or unhandled rejection in production.
 - A failing optional dependency that fails the whole request, or a failing required one that degrades silently. Follow the project's error-handling rule.
 
+### Reversal Fixes
+
+A finding is a reversal when its suggested fix would undo a logic change in the diff: restore removed or replaced logic, or invert a condition, default, branch order or comparison that the change made. Apply to logic findings only. Tag it `(reversal)` even when the fix is for a real bug, because it asks the author to undo their change.
+
+- The case must show the new logic gives a wrong result against the change's intent: with input X the result is B, and the intent is A. Cite the intent sentence and the lines. Without that case it is not a finding.
+- If the change matches its intent, do not propose undoing it. Propose a fix that keeps the change, or drop the finding.
+
 ### Tests
 
 Search for tests covering the changed behavior. Report: risky changed behavior with no coverage, tests that no longer match actual behavior, missing regression tests for bugs you found. Emit each meaningful test gap as a numbered Finding (severity Important) in the standard format — `Suggested fix` names the test to add — so you can walk it interactively.
@@ -193,7 +202,7 @@ Do not pad a clean review with empty sections.
 1. **Change Goal** (only if change context was provided)
 2. **Plan Gaps** (only if a plan/spec was provided) — every missing or partial item, or "All plan items implemented."
 3. **Verdict** — direct assessment: well-scoped, overbuilt, redundant, or non-compliant with documented patterns
-4. **Findings** — ordered by severity (Critical → Important → Suggestion), numbered sequentially. Each finding uses exactly this format (you replay these interactively — completeness here matters):
+4. **Findings** — ordered by severity (Critical → Important → Suggestion), numbered sequentially. Reversal findings come last as one group, still ordered by severity, and their numbers continue after the others. Each finding uses exactly this format (you replay these interactively — completeness here matters):
 
 ```text
 N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
@@ -204,10 +213,12 @@ N. [Critical|Important|Suggestion] path/to/file.ts:42 — <one-line description>
    Recommended: [Fix|Ignore|Skip] — <brief reason>
 ```
 
+A finding whose suggested fix undoes a logic change puts `(reversal)` right after its severity tag, for example `N. [Important] (reversal) path/to/file.ts:42 — …`. Its `Recommended` is `Ignore` by default, because the author wrote the change on purpose; `Fix` only when the case shows the new logic is wrong. Every other finding has no marker.
+
 5. **Docs Checked** — docs read and each extracted project rule with its verdict (satisfied / violated / not applicable). If no additional docs were relevant, say so.
 6. **Breaking Change Register** — `No breaking changes detected.` or each breaking risk with affected symbols and verified callers.
 7. **Test Gaps** — cross-reference only: `See Findings N, M.` or `No meaningful test gaps.` (the gaps themselves live in Findings).
-8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, residual risks.
+8. **Summary** — overall quality (`Excellent|Good|Needs Work|Major Issues`), issue counts by severity, the count of reversal findings, residual risks.
 9. **Logic Changes** — see below
 
 Positive notes: mention strong decisions only when directly verified, inside the Verdict.
