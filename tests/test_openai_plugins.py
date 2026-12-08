@@ -108,7 +108,7 @@ class OpenAIPlugins(unittest.TestCase):
     def test_engineering_rules_package(self):
         package = ROOT / "openai" / "engineering-rules"
         self.assertTrue((package / "plugin.json").is_file())
-        self.assertEqual(load_json(package / "plugin.json")["version"], "0.1.0")
+        self.assertEqual(load_json(package / "plugin.json")["version"], "0.2.0")
         skills = {
             path.name
             for path in (package / "skills").iterdir()

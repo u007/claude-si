@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engineering-rules",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Provider-neutral engineering rules for code changes, git safety, UI work and migrations.",
   "author": {
     "name": "si maintainers"
