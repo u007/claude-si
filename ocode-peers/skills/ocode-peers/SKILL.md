@@ -21,6 +21,7 @@ Run from the project directory. `<id>` takes a unique prefix of the session id.
 | Stop the running turn | `ocode session stop --as claude-code --yes <id>` |
 | Hold it after the current turn | `ocode session pause --as claude-code --yes <id>` |
 | Release the hold | `ocode session resume --as claude-code --yes <id>` |
+| Run one browser action on a tab of its project strip | `ocode session browser --as claude-code --yes <id> <tab_id> <action> [key=value ...]` |
 
 Use `--as ocode` when you are ocode. If you are ocode, one listed session may be your own. Never target yourself.
 
@@ -31,6 +32,7 @@ Use `--as ocode` when you are ocode. If you are ocode, one listed session may be
 - `pause` takes effect after the current turn: queued messages, auto-continue and goal resumes wait. Any message the human types resumes it.
 - `stop` cancels the running turn the way Esc does.
 - `wait` returns when the turn ends, or when it is parked on a permission or question.
+- `browser` runs one action on a tab from `info`'s `browser` strip, through that session's own tool and permission path. Its permission prompt appears in that session and must be answered by its human, never by you. Allowed actions: list, read, snapshot, screenshot, find, controls, click, fill, type, press, select, check, scroll_to, wait. Any other action is refused. The result is text only, capped at 32 KB.
 
 ## Rules
 

@@ -7,6 +7,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `context-status` | `context-status/` | Status line: model, dir, git branch, context usage. |
 | `jev-guard` | `jev-guard/` | PostToolUse guardrail: scans inbound web/MCP/network results with TypeSafe Jev. |
 | `okf` | `okf/` | OKF knowledge bundle workflow skill plus SessionStart lookup reminder. |
+| `discovery` | `discovery/` | UserPromptSubmit hook: sends each prompt, recent chat and candidate `docs/index.md` entries to TypeSafe Jev, and recommends the relevant docs. Needs `TYPESAFE_API_KEY`. |
 | `branch-indicator` | `branch-indicator/` | Announces the git worktree (or branch) the session works in, at start and on change. |
 | `communication-style` | `communication-style/` | SessionStart: injects the ocode-derived ASD-STE100 standard with plain-language-first explanations. |
 | `working-principles` | `working-principles/` | SessionStart: fix suggestion protocol, docs-as-truth, surgical changes, planning rules. |
@@ -14,7 +15,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `git-safety` | `git-safety/` | SessionStart: no bare `git reset --soft` in shared repos. |
 | `frontend-standards` | `frontend-standards/` | SessionStart: use the present UI library, semantic HTML, UX care. |
 | `lean-changes` | `lean-changes/` | SessionStart: smallest complete change, reuse existing helpers and libraries first, no unrequested abstractions. |
-| `review-changes` | `review-changes/` | `/review-changes` command: deep review through the `code-reviewer` subagent, then issue-by-issue resolution. |
+| `review-changes` | `review-changes/` | `review-changes` skill: deep review through the `code-reviewer` subagent, then issue-by-issue resolution. |
 | `decisions` | `decisions/` | SessionStart: size the effort to the decision, user's wish first. Adds `decisions:decide` skill: Skeptic, Visionary, Operator seats plus a Chair, with a per-project profile, personas and decision log. |
 | `ocode-peers` | `ocode-peers/` | SessionStart: lists live ocode sessions on this project and its worktrees. Adds the `ocode-peers` skill: ask them a read-only question, queue a message, wait, stop, pause or resume them through `ocode session`. |
 | `migration-guard` | `migration-guard/` | SessionStart: append-only migration rules. PreToolUse: blocks edits, renames and deletes of committed Drizzle/Prisma migrations, and asks before direct database changes (`db push`, write SQL through `psql`). |
@@ -33,7 +34,7 @@ The repository is also an OpenAI/Codex plugin marketplace. The OpenAI packages l
 | `ocode-peers` | `ocode-peers` | Local/Codex only | Local `ocode` CLI |
 | `okf` | `okf` | Deferred: desktop-only path | Bundled Go binaries |
 
-`jev-guard`, `context-status` and `branch-indicator` stay Claude-only.
+`jev-guard`, `discovery`, `context-status` and `branch-indicator` stay Claude-only.
 
 Install in Codex:
 
@@ -152,7 +153,7 @@ claude --plugin-dir ~/www/claude-si/jev-guard
 
 `--plugin-dir` applies to that run only. To make it permanent, use the marketplace route with the local clone path (`/plugin marketplace add ~/www/claude-si`, then `/plugin install <name>@claude-si`).
 
-Plugin-specific setup still applies: `TYPESAFE_API_KEY` for jev-guard, the `statusLine` entry for context-status.
+Plugin-specific setup still applies: `TYPESAFE_API_KEY` for jev-guard and discovery, the `statusLine` entry for context-status.
 
 ## Claude desktop app
 
@@ -201,5 +202,6 @@ git -C ~/www/claude-si pull
 ```sh
 python3 context-status/bin/test_context_statusline.py
 python3 branch-indicator/scripts/test_branch_indicator.py
+python3 discovery/scripts/test_recommend.py
 python3 tests/test_openai_plugins.py
 ```

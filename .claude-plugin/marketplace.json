@@ -1,7 +1,7 @@
 {
   "name": "claude-si",
   "owner": { "name": "james" },
-  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions, Drizzle/Prisma migration safety, AgentKit MCP server.",
+  "description": "Personal Claude Code plugins: context status line, inbound-content guardrail, OKF knowledge bundle workflow, docs discovery, communication style, working principles, code quality, git safety, frontend standards, lean changes, change review, ocode peer sessions, Drizzle/Prisma migration safety, AgentKit MCP server.",
   "plugins": [
     {
       "name": "context-status",
@@ -18,7 +18,7 @@
     {
       "name": "okf",
       "source": "./okf",
-      "version": "0.2.4",
+      "version": "0.3.1",
       "description": "OKF knowledge bundle workflow: look up docs before work, update after, prune stale sections, dedupe, keep index and log in sync. Ships read-only context and context-writer agents; SessionStart hook dispatches them when a bundle exists."
     },
     {
@@ -66,7 +66,7 @@
     {
       "name": "review-changes",
       "source": "./review-changes",
-      "version": "0.1.1",
+      "version": "0.1.4",
       "description": "Deep review of the active change set via the code-reviewer subagent, then issue-by-issue resolution with the user. Covers correctness, contracts, security, production gotchas, tests, DRY and lean code."
     },
     {
@@ -92,6 +92,12 @@
       "source": "./agentkit",
       "version": "0.1.0",
       "description": "AgentKit CRM tools (clients, policies, referrals, users, crawl) as a remote MCP server with OAuth."
+    },
+    {
+      "name": "discovery",
+      "source": "./discovery",
+      "version": "0.1.1",
+      "description": "Docs discovery for OKF bundles: on each prompt, TypeSafe Jev judges which docs/index.md entries are relevant to the prompt and recent chat, and recommends each once per session. Needs TYPESAFE_API_KEY and python3."
     }
   ]
 }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding fifteen plugins (`context-status`, `jev-guard`, `okf`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding sixteen plugins (`context-status`, `jev-guard`, `okf`, `discovery`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -27,6 +27,9 @@ python3 context-status/bin/test_context_statusline.py ModelSegment.test_shows_mo
 
 # Validate marketplace + every plugin manifest (exit 1 on errors; add --strict for CI)
 claude plugin validate .
+
+# discovery: docs-discovery hook (stdlib unittest, Jev is stubbed)
+python3 discovery/scripts/test_recommend.py
 
 # rule-pack plugins (communication-style, working-principles, code-quality, git-safety, frontend-standards, lean-changes) and decisions
 python3 tests/test_rule_plugins.py
@@ -84,6 +87,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Go CLI in `okf/cmd/okf` and `okf/internal/okf`, built by `okf/scripts/build.sh` into `okf/bin/<os>/<arch>/okf[.exe]` (six targets, `CGO_ENABLED=0`). `bin/` must be committed before release, because installs do not build.
 - `okf/scripts/okf.cmd` is a polyglot launcher (`sh` on Unix, `cmd` on Windows) that picks the binary. `hooks/hooks.json` (SessionStart, `startup` only) runs `"${CLAUDE_PLUGIN_ROOT}/scripts/okf.cmd" remind`. The skill and `context-writer` call `docs log` and `docs index` through the launcher at `<skill-base-dir>/../../scripts/okf.cmd`.
 - `remind` reads no stdin. A missing or unmarked `docs/index.md` is silent. An unreadable `index.md` or `docs` exits 1 with a message, where the old shell hook exited 0 silently. CRLF files are accepted, which the old awk rejected. Like the awk, `okf_version:` must start at column 0. When a bundle is found it prints `ReminderText`, then a second line with the absolute okf binary path and the absolute launcher path, both resolved from `os.Executable()` (four directories up for the launcher). The model cannot read `${CLAUDE_PLUGIN_ROOT}` from hook output, so these must be absolute. Keep `ReminderText` in step with `scripts/okf-reminder.sh`: `remind_test.go` reads that file, so do not delete it. The shell reference keeps only the first line; `pathsFromExecutable` and `cli_test.go` cover the second.
+- `okf` ships no prompt hook. Docs discovery lives in the `discovery` plugin.
 - Writes take an exclusive lock on `docs/.okf.lock` (flock on Unix, LockFileEx on Windows), then replace `log.md` and `index.md` atomically.
 - `skills/okf/scripts/okf-update.pl` is no longer called. Only the golden fixtures in `okf/testdata/perl-golden` trace back to it (captured at commit `f74ffe0`; regenerate only with Perl on that commit). No test runs the script.
 
@@ -102,10 +106,22 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - The script is POSIX `sh` and read-only. It reports placeholder markers in source/config files (`*.md`/`*.txt` and `TODO.md` are skipped so prose does not trip the patterns), world-readable secret/DB files (templates such as `.env.example` are excluded), and processes plus listening ports owned by the project. Exit 0 means clean and every check ran; 1 means review or could not verify; 2 usage error.
 - Adapted from AICodeKing's Fable-Cheap (MIT; attribution in the script header and `code-quality/README.md`). Keep the `TODO.md` skip in step with the rule that tracked deferrals go in `TODO.md`.
 
-### review-changes: review command
+### discovery: docs discovery on each prompt
 
-- One file, `commands/review-changes.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
-- It is a command, not a skill, so ocode loads it too (ocode loads plugin `commands/*.md`). ocode substitutes `$ARGUMENTS` like its own `{{args}}`; an older ocode build drops the argument.
+- `scripts/recommend.py` is the UserPromptSubmit hook (`hooks/hooks.json`, timeout 15). Python stdlib only, like `jev-guard`. Installing the plugin is the opt-in; there is no flag.
+- It runs only when `docs/index.md` has an `okf_version` marker at column 0 inside the frontmatter. Otherwise it is silent.
+- Candidates are lexically prefiltered from the index entries (title 3, description 2, capped at 30 by a `shortcut:` comment). One `/systemone` request holds one `noul` question per candidate, with the model pinned to `jev-1.14.0` (ocode's catalog: `jev-latest`, `jev-1.14.0`, `jev-1.13.0`; never use `latest`). A candidate is relevant when its noul is at least 0.5 (`NOUL_FLOOR`, matching ocode's `relevanceJudgeMinConfidenceDefault`). A missing, non-`noul`, bool or out-of-range answer is not a score: that candidate is recommended unjudged.
+- The transcript is read from its tail in binary: 256 KiB, doubling until it holds 4000 characters of conversation, up to 8 MiB (`TRANSCRIPT_MAX_BYTES`). Only `user` and `assistant` records are decoded further, so other record types with other `message` shapes never fail the read. `tool_use`, `tool_result` and `thinking` blocks are excluded. So is harness-injected text: records flagged `isMeta`, `isCompactSummary` or `isVisibleInTranscriptOnly`, and text blocks that start with a `HARNESS_TEXT` tag. A transcript file that does not exist yet is normal (first prompt of a new session): the prompt is judged alone, with a stderr line, not a notice.
+- Dedupe is per session in `tempfile.gettempdir()/discovery-recommend-<uid>/<sanitized session_id>.json`, written through a temp file and `os.replace`. The directory must be owned by the current user with mode 0700 (`ensure_private_dir`), because a shared temp path can be pre-created by another local user.
+- Index titles and summaries are capped and made single-line, and output titles are JSON-quoted. Entry paths must match `PATH_SHAPE` (plain ASCII `.md` slug) and resolve inside `docs/`, or they are dropped before ranking (`entry_is_safe`). Paths are printed unquoted, so the allowlist is what keeps them safe.
+- Exit codes: 0 for silence, a recommendation, or a notice (including an unreadable transcript or state file). 1 for malformed input or an unreadable index file. Never 2, which would block the prompt.
+- Fail open on Jev failures (decided by the user): no key, a judge transport error, or an unusable answer recommends the lexical candidates unjudged, labelled "Jev did not judge them". This matches ocode's discovery, which keeps every candidate when the judge is off. Not a Jev failure, so still a notice: no `session_id`, no `transcript_path`, unreadable transcript or state. Keep the labelled wording in step with the README.
+- Its own `.env.example` holds the `TYPESAFE_API_KEY` placeholder. Under ocode the payload has no `transcript_path`, so each prompt gets a "no transcript_path" notice.
+
+### review-changes: review skill
+
+- One file, `skills/review-changes/SKILL.md`: Part A is the main agent's orchestration and interactive resolution, Part B is the briefing passed to the `code-reviewer` subagent. No hooks and no scripts.
+- It is a skill (user decision), not a command. ocode loads it as `review-changes:review-changes`; a user or project skill named `review-changes` keeps the plain name.
 - Its lean checks (Phase 3, DRY section, Evidence Standard) state the review side of the `lean-changes` rules. When one changes, check the other.
 
 ### decisions: decision council
@@ -143,8 +159,9 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Six packages: `engineering-rules`, `decisions`, `review`, `agentkit`, `ocode-peers`, `okf`. The repo marketplace is `.agents/plugins/marketplace.json` (`name: si-plugins`, display `claude-si`).
 - `scripts/build_openai_plugins.py` derives the seven `engineering-rules` skills from the Claude rule files. It neutralizes provider wording, asserts no `claude` or `CLAUDE_PLUGIN_ROOT` remains, and `--check` fails on drift. Generated files are committed: installs copy the repo and never build.
 - Invariants: no `hooks/` or hooks key; no Claude product names in `plugin.json`, `mcp.json`, or `skills/**/*.md`; portable paths only; independent package versions starting at 0.1.0.
-- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
+- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `discovery` (UserPromptSubmit hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
 - `tests/test_openai_plugins.py` validates generation drift, manifests, skills, the marketplace, no hooks, provider neutrality, `agentkit` MCP, `okf` binaries, and rule anchors.
+- `openai/review/skills/review-changes/` is a hand-maintained copy of `review-changes/skills/review-changes/`, not generated. The test checks its structure and frontmatter, not its content, so a change to either copy (SKILL.md or `references/review-checklist.md`) must be applied to the other by hand. The `openai/` package version is independent of the Claude plugin version.
 - Install and submission status: `openai/README.md`. External blockers: `TODO.md`.
 
 ## Conventions specific to this repo
