@@ -8,17 +8,15 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestRunGolden(t *testing.T) {
-	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)
-	for _, name := range []string{"index-mixed", "index-ignores", "log-new", "log-existing-today", "log-existing-older", "log-deletion"} {
+	for _, name := range []string{"index-mixed", "index-ignores"} {
 		t.Run(name, func(t *testing.T) {
-			root := filepath.Join(materializeFixture(t, name, now), "docs")
+			root := filepath.Join(materializeFixture(t, name), "docs")
 			args := append([]string{root}, readCaseArgs(t, name)...)
 			var stdout, stderr bytes.Buffer
-			code := run(args, &stdout, &stderr, now)
+			code := run(args, &stdout, &stderr)
 			wantCode, err := strconv.Atoi(strings.TrimSpace(string(readExpected(t, name, "exit.txt"))))
 			if err != nil {
 				t.Fatal(err)
@@ -36,7 +34,7 @@ func TestRunReminder(t *testing.T) {
 	writeTestFile(t, filepath.Join(root, "docs", "index.md"), []byte("---\nokf_version: 0.1\n---\n"))
 	t.Setenv("CLAUDE_PROJECT_DIR", root)
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"remind"}, &stdout, &stderr, time.Now())
+	code := run([]string{"remind"}, &stdout, &stderr)
 	if code != 0 || stderr.Len() != 0 {
 		t.Fatalf("code=%d stderr=%q", code, stderr.String())
 	}
@@ -54,7 +52,7 @@ func TestRunReminder(t *testing.T) {
 func TestRunReminderAbsentBundle(t *testing.T) {
 	t.Setenv("CLAUDE_PROJECT_DIR", t.TempDir())
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"remind"}, &stdout, &stderr, time.Now())
+	code := run([]string{"remind"}, &stdout, &stderr)
 	if code != 0 || stdout.Len() != 0 || stderr.Len() != 0 {
 		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
@@ -68,49 +66,23 @@ func TestRunUsageErrors(t *testing.T) {
 		{root, "unknown"},
 		{"remind", "extra"},
 		{root, "log", "Update", "alpha.md"},
+		{root, "log", "Update", "alpha.md", "Summary"},
 	}
 	for _, args := range cases {
 		var stdout, stderr bytes.Buffer
-		code := run(args, &stdout, &stderr, time.Now())
+		code := run(args, &stdout, &stderr)
 		if code != 2 || !strings.Contains(stderr.String(), "usage:") {
 			t.Fatalf("args=%q code=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
 		}
 	}
 }
 
-func TestRunRuntimeErrors(t *testing.T) {
-	cases := []struct {
-		name string
-		args func(string) []string
-		want string
-	}{
-		{"invalid action", func(root string) []string {
-			return []string{root, "log", "create", "alpha.md", "Summary"}
-		}, "action must be"},
-		{"traversal", func(root string) []string {
-			return []string{root, "log", "Update", "../alpha.md", "Summary"}
-		}, "stay inside"},
-		{"reserved", func(root string) []string {
-			return []string{root, "log", "Update", "index.md", "Summary"}
-		}, "must not be"},
-		{"multiline", func(root string) []string {
-			return []string{root, "log", "Update", "alpha.md", "two\nlines"}
-		}, "one line"},
-		{"missing document", func(root string) []string {
-			return []string{root, "log", "Update", "missing.md", "Summary"}
-		}, "does not exist"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			root := t.TempDir()
-			writeTestFile(t, filepath.Join(root, "docs", "index.md"), []byte("---\nokf_version: 0.1\n---\n"))
-			writeTestFile(t, filepath.Join(root, "docs", "alpha.md"), []byte("---\ntitle: Alpha\n---\n"))
-			var stdout, stderr bytes.Buffer
-			code := run(tc.args(filepath.Join(root, "docs")), &stdout, &stderr, time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local))
-			if code != 1 || !strings.Contains(stderr.String(), tc.want) {
-				t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
-			}
-		})
+func TestRunIndexRuntimeError(t *testing.T) {
+	root := t.TempDir()
+	var stdout, stderr bytes.Buffer
+	code := run([]string{root, "index"}, &stdout, &stderr)
+	if code != 1 || !strings.Contains(stderr.String(), "cannot read") {
+		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 }
 
@@ -120,7 +92,7 @@ func TestRunReminderUsesWorkingDirectory(t *testing.T) {
 	t.Setenv("CLAUDE_PROJECT_DIR", "")
 	t.Chdir(root)
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"remind"}, &stdout, &stderr, time.Now())
+	code := run([]string{"remind"}, &stdout, &stderr)
 	if code != 0 || !strings.Contains(stdout.String(), ReminderText) || stderr.Len() != 0 {
 		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
@@ -133,7 +105,7 @@ func TestRunReminderUnreadableBundle(t *testing.T) {
 	}
 	t.Setenv("CLAUDE_PROJECT_DIR", root)
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"remind"}, &stdout, &stderr, time.Now())
+	code := run([]string{"remind"}, &stdout, &stderr)
 	if code != 1 || stderr.Len() == 0 {
 		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}

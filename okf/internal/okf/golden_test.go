@@ -5,18 +5,13 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
-	"time"
 )
 
-const localDateToken = "{{LOCAL_DATE}}"
-
 func TestGoldenIndex(t *testing.T) {
-	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)
 	for _, name := range []string{"index-mixed", "index-ignores"} {
 		t.Run(name, func(t *testing.T) {
-			root := filepath.Join(materializeFixture(t, name, now), "docs")
+			root := filepath.Join(materializeFixture(t, name), "docs")
 			got, err := RenderIndex(root)
 			if err != nil {
 				t.Fatal(err)
@@ -29,33 +24,14 @@ func TestGoldenIndex(t *testing.T) {
 	}
 }
 
-func TestGoldenLog(t *testing.T) {
-	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)
-	for _, name := range []string{"log-new", "log-existing-today", "log-existing-older", "log-deletion"} {
-		t.Run(name, func(t *testing.T) {
-			root := filepath.Join(materializeFixture(t, name, now), "docs")
-			args := readCaseArgs(t, name)
-			got, err := RenderLog(root, args[1], args[2], args[3], now)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := normalizeLocalDate(readExpected(t, name, "docs/log.md"), now)
-			if string(got) != string(want) {
-				t.Fatalf("log mismatch\nwant:\n%s\ngot:\n%s", want, got)
-			}
-		})
-	}
-}
-
 func fixtureDir(name string) string {
 	return filepath.Join("..", "..", "testdata", "perl-golden", name)
 }
 
-func materializeFixture(t *testing.T, name string, now time.Time) string {
+func materializeFixture(t *testing.T, name string) string {
 	t.Helper()
 	src := filepath.Join(fixtureDir(name), "input")
 	dst := filepath.Join(t.TempDir(), "bundle")
-	date := now.Format("2006-01-02")
 	err := filepath.WalkDir(src, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -72,7 +48,6 @@ func materializeFixture(t *testing.T, name string, now time.Time) string {
 		if err != nil {
 			return err
 		}
-		raw = []byte(strings.ReplaceAll(string(raw), localDateToken, date))
 		return os.WriteFile(target, raw, 0600)
 	})
 	if err != nil {
@@ -88,10 +63,6 @@ func readExpected(t *testing.T, name, rel string) []byte {
 		t.Fatal(err)
 	}
 	return raw
-}
-
-func normalizeLocalDate(data []byte, now time.Time) []byte {
-	return []byte(strings.ReplaceAll(string(data), localDateToken, now.Format("2006-01-02")))
 }
 
 func readCaseArgs(t *testing.T, name string) []string {
@@ -136,7 +107,7 @@ func assertExpectedTree(t *testing.T, name, root string) {
 			return err
 		}
 		wantFiles[rel] = struct{}{}
-		assertFile(t, filepath.Join(root, rel), normalizeLocalDate(readExpected(t, name, filepath.ToSlash(filepath.Join("docs", rel))), time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)))
+		assertFile(t, filepath.Join(root, rel), readExpected(t, name, filepath.ToSlash(filepath.Join("docs", rel))))
 		return nil
 	})
 	if err != nil {

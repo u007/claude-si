@@ -95,27 +95,6 @@ func TestLauncherPropagatesExitCode(t *testing.T) {
 	}
 }
 
-func TestLauncherSummarySpecialCharacters(t *testing.T) {
-	plugin := t.TempDir()
-	copyLauncher(t, plugin)
-	copyHostBinary(t, plugin)
-	project := t.TempDir()
-	makeBundle(t, project)
-	summary := `Words "quoted" & Unicode α`
-	cmd := launcherCommand(filepath.Join(plugin, "scripts", "okf.cmd"), filepath.Join(project, "docs"), "log", "Update", "alpha.md", summary)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("launcher failed: %v\n%s", err, out)
-	}
-	raw, err := os.ReadFile(filepath.Join(project, "docs", "log.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(raw), summary) {
-		t.Fatalf("summary missing from log:\n%s", raw)
-	}
-}
-
 func launcherCommand(launcher string, args ...string) *exec.Cmd {
 	return launcherCommandShell("bash", launcher, args...)
 }
