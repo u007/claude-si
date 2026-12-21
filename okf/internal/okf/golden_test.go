@@ -29,24 +29,6 @@ func TestGoldenIndex(t *testing.T) {
 	}
 }
 
-func TestGoldenLog(t *testing.T) {
-	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)
-	for _, name := range []string{"log-new", "log-existing-today", "log-existing-older", "log-deletion"} {
-		t.Run(name, func(t *testing.T) {
-			root := filepath.Join(materializeFixture(t, name, now), "docs")
-			args := readCaseArgs(t, name)
-			got, err := RenderLog(root, args[1], args[2], args[3], now)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := normalizeLocalDate(readExpected(t, name, "docs/log.md"), now)
-			if string(got) != string(want) {
-				t.Fatalf("log mismatch\nwant:\n%s\ngot:\n%s", want, got)
-			}
-		})
-	}
-}
-
 func fixtureDir(name string) string {
 	return filepath.Join("..", "..", "testdata", "perl-golden", name)
 }

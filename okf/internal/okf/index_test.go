@@ -131,3 +131,16 @@ func TestRenderIndexSkipsUnreadableDir(t *testing.T) {
 		t.Fatalf("missing skip warning, got %q", warn.String())
 	}
 }
+
+func TestRenderIndexSkipsOldLog(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "docs", "index.md"), []byte("---\nokf_version: 0.1\n---\n"))
+	writeTestFile(t, filepath.Join(root, "docs", "log.md"), []byte("---\ntype: Concept\ntitle: Log\n---\n"))
+	got, err := RenderIndex(filepath.Join(root, "docs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(got), "(log.md)") {
+		t.Fatalf("log.md listed in index: %q", got)
+	}
+}

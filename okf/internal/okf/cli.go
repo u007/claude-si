@@ -5,29 +5,20 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"time"
 )
 
-const usageText = "usage: okf <docs-dir> index | log <Action> <doc-path> <summary> | remind\n"
+const usageText = "usage: okf <docs-dir> index | remind\n"
 
 func Run(args []string, stdout, stderr io.Writer) int {
-	return run(args, stdout, stderr, time.Now())
+	return run(args, stdout, stderr)
 }
 
-func run(args []string, stdout, stderr io.Writer, now time.Time) int {
+func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 && args[0] == "remind" {
 		return runReminder(stdout, stderr)
 	}
 	if len(args) == 2 && args[1] == "index" {
 		if err := RegenerateIndex(args[0]); err != nil {
-			fmt.Fprintln(stderr, err)
-			return 1
-		}
-		fmt.Fprintln(stdout, "okf: index.md regenerated")
-		return 0
-	}
-	if len(args) == 5 && args[1] == "log" {
-		if err := LogAndIndex(args[0], args[2], args[3], args[4], now); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
