@@ -44,15 +44,15 @@ Every part restates what it needs. These names are fixed across parts:
 
 ## Task Order
 
-| Part | Deliverable | Prerequisites |
-| --- | --- | --- |
-| `01-foundation-engineering-rules.md` | Generator, validation test module, `engineering-rules` package, first marketplace entry | None |
-| `02-decisions.md` | `decisions` package | Foundation generator and test helpers exist |
-| `03-review.md` | `review` package | Foundation generator and test helpers exist |
-| `04-ocode-peers.md` | `ocode-peers` package | Foundation test helpers exist |
-| `05-okf.md` | `okf` package with launcher and six binaries | Foundation test helpers exist; `okf/bin` is committed |
-| `06-agentkit.md` | `agentkit` package with `mcp.json` | Foundation test helpers exist |
-| `07-docs-validation.md` | README, CLAUDE.md, openai/README.md, TODO.md; full suite | All six packages exist |
+| Part                                 | Deliverable                                                                             | Prerequisites                                         |
+| ------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `01-foundation-engineering-rules.md` | Generator, validation test module, `engineering-rules` package, first marketplace entry | None                                                  |
+| `02-decisions.md`                    | `decisions` package                                                                     | Foundation generator and test helpers exist           |
+| `03-review.md`                       | `review` package                                                                        | Foundation generator and test helpers exist           |
+| `04-ocode-peers.md`                  | `ocode-peers` package                                                                   | Foundation test helpers exist                         |
+| `05-okf.md`                          | `okf` package with launcher and six binaries                                            | Foundation test helpers exist; `okf/bin` is committed |
+| `06-agentkit.md`                     | `agentkit` package with `mcp.json`                                                      | Foundation test helpers exist                         |
+| `07-docs-validation.md`              | README, CLAUDE.md, openai/README.md, TODO.md; full suite                                | All six packages exist                                |
 
 ## Execution Method
 

@@ -63,14 +63,14 @@ Rationale:
 
 ## Package Map
 
-| Package | Skills | Public status | Runtime dependency |
-| --- | --- | --- | --- |
-| `engineering-rules` | `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `migration-guard` | Eligible: skills-only | None |
-| `decisions` | `decide` plus `references/` | Eligible: skills-only | None |
-| `review` | `review-changes`, `finish-check` | Eligible pending verification: skills-only | POSIX shell for `finish-check.sh` |
-| `agentkit` | none | Eligible: With MCP, blocked by server work | Remote MCP at `closify.my` |
-| `ocode-peers` | `ocode-peers` | Not submitted: local/Codex only | Local `ocode` binary and live sessions |
-| `okf` | `okf` | Deferred: desktop-only path | Bundled Go binaries |
+| Package             | Skills                                                                                                                             | Public status                              | Runtime dependency                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------- |
+| `engineering-rules` | `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `migration-guard` | Eligible: skills-only                      | None                                   |
+| `decisions`         | `decide` plus `references/`                                                                                                        | Eligible: skills-only                      | None                                   |
+| `review`            | `review-changes`, `finish-check`                                                                                                   | Eligible pending verification: skills-only | POSIX shell for `finish-check.sh`      |
+| `agentkit`          | none                                                                                                                               | Eligible: With MCP, blocked by server work | Remote MCP at `closify.my`             |
+| `ocode-peers`       | `ocode-peers`                                                                                                                      | Not submitted: local/Codex only            | Local `ocode` binary and live sessions |
+| `okf`               | `okf`                                                                                                                              | Deferred: desktop-only path                | Bundled Go binaries                    |
 
 `jev-guard` is excluded because it depends on a PostToolUse hook and `TYPESAFE_API_KEY`. `context-status` and `branch-indicator` are excluded because they are Claude Code statusline and hook features with no OpenAI plugin equivalent.
 

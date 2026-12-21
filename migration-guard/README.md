@@ -12,11 +12,11 @@ Keeps Drizzle and Prisma migrations append-only, so production and other dev mac
 
 Detected migration files:
 
-| Tool | File |
-| --- | --- |
-| Drizzle | `<out>/*.sql` next to `meta/_journal.json`; `meta/_journal.json`, `meta/*_snapshot.json` |
-| Drizzle v1 | `<out>/<ts>_<name>/migration.sql` and `snapshot.json` |
-| Prisma | `migrations/<ts>_<name>/migration.sql` next to `migration_lock.toml`; `migration_lock.toml` |
+| Tool       | File                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Drizzle    | `<out>/*.sql` next to `meta/_journal.json`; `meta/_journal.json`, `meta/*_snapshot.json`    |
+| Drizzle v1 | `<out>/<ts>_<name>/migration.sql` and `snapshot.json`                                       |
+| Prisma     | `migrations/<ts>_<name>/migration.sql` next to `migration_lock.toml`; `migration_lock.toml` |
 
 Limits: the Bash check reads the command text only. It follows `cd`, `eval`, `sh -c`/`bash -c` strings and package scripts up to 3 levels, checks `find -delete` and `find -exec rm|mv|sed -i` against `-name`/`-path`, skips `#` comments and here-document bodies, and uses a looser word split when quotes do not balance. It misses `find ... | xargs rm`, paths held in shell variables (`rm $F`), and programs that write files themselves (a Node or Python script). Database MCP tools are matched by tool name (`sql`, `query`, `execute`, `db`, ...) plus write SQL at a statement start in any argument; a tool with its own drop or delete action and no SQL text is not seen.
 

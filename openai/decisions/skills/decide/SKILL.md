@@ -11,11 +11,11 @@ The council advises. The user decides. The user's stated wish comes first. The d
 
 Project files (create the directory on first write):
 
-| File | Content |
-| --- | --- |
-| `.decisions/profile.md` | User types, ranked priorities, constraints, non-goals, stated preferences |
-| `.decisions/personas/<slug>.md` | One stakeholder seat per file |
-| `.decisions/log.md` | Append-only decision log |
+| File                            | Content                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| `.decisions/profile.md`         | User types, ranked priorities, constraints, non-goals, stated preferences |
+| `.decisions/personas/<slug>.md` | One stakeholder seat per file                                             |
+| `.decisions/log.md`             | Append-only decision log                                                  |
 
 ## 1. Before anything
 
@@ -27,11 +27,11 @@ Project files (create the directory on first write):
 
 Ask two questions: can it be undone easily, and how much work is lost if it is wrong?
 
-| Level | When | What runs |
-| --- | --- | --- |
-| Just decide | Easy to undo, cheap to redo | Nothing. Pick, say so in one line, continue. No log entry. |
-| Quick pass | Easy to undo, but touches users or costs more than about an hour to redo | Step 3 |
-| Full council | Hard to undo, or changes scope, architecture or priorities | Step 4 |
+| Level        | When                                                                     | What runs                                                  |
+| ------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Just decide  | Easy to undo, cheap to redo                                              | Nothing. Pick, say so in one line, continue. No log entry. |
+| Quick pass   | Easy to undo, but touches users or costs more than about an hour to redo | Step 3                                                     |
+| Full council | Hard to undo, or changes scope, architecture or priorities               | Step 4                                                     |
 
 When unsure, go one level down. A wrong reversible choice is cheap to fix.
 
@@ -86,6 +86,7 @@ Append to `.decisions/log.md` for quick-pass and council decisions, and for user
 
 ```markdown
 ## <YYYY-MM-DD> <decision in one line>
+
 - Level: quick | council | user-stated
 - Options: <a> / <b> / <c>
 - Recommendation: <pick> — <one-line why>
@@ -137,6 +138,7 @@ A persona is a stakeholder seat. Write one only from facts in the profile; never
 name: <slug>
 decides: <one line: the kinds of decision this person cares about>
 ---
+
 Who: <role, context, skill level>
 Wants: <top three outcomes>
 Avoids: <top three frustrations>

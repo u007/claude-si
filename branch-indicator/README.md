@@ -2,12 +2,12 @@
 
 Tells you, and Claude, where the session is working:
 
-| Situation | Shown |
-| --- | --- |
+| Situation                    | Shown                                    |
+| ---------------------------- | ---------------------------------------- |
 | Inside a linked git worktree | `git: worktree <name> (branch <branch>)` |
-| Normal checkout | `git: branch <branch>` |
-| Detached HEAD | `git: branch @<short-sha>` |
-| Not a git repo | nothing |
+| Normal checkout              | `git: branch <branch>`                   |
+| Detached HEAD                | `git: branch @<short-sha>`               |
+| Not a git repo               | nothing                                  |
 
 The message appears at session start and again whenever it changes (for example after `git switch`, `git checkout`, `cd` into a worktree, or `EnterWorktree` / `ExitWorktree`). Unchanged locations stay silent, so it does not repeat after every Bash call. The same text is also added to Claude's context, so the model knows which worktree it is editing.
 

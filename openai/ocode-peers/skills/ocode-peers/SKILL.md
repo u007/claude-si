@@ -15,16 +15,16 @@ Every live ocode process (TUI, `ocode serve`, desktop) answers on a local socket
 
 Run from the project root. `<id>` takes a unique prefix of the session id.
 
-| Goal | Command |
-| --- | --- |
-| List sessions on this project and its worktrees | `ocode session ls` |
-| State, todo, goal, last reply, touched files | `ocode session info <id>` |
-| Block until its turn ends | `ocode session wait [--timeout 600] <id>` |
-| Ask a read-only side question | `ocode session ask --as codex <id> "<question>"` |
-| Queue a message as an external agent | `ocode session tell --as codex --yes <id> "<message>"` |
-| Stop the running turn | `ocode session stop --as codex --yes <id>` |
-| Hold it after the current turn | `ocode session pause --as codex --yes <id>` |
-| Release the hold | `ocode session resume --as codex --yes <id>` |
+| Goal                                            | Command                                                |
+| ----------------------------------------------- | ------------------------------------------------------ |
+| List sessions on this project and its worktrees | `ocode session ls`                                     |
+| State, todo, goal, last reply, touched files    | `ocode session info <id>`                              |
+| Block until its turn ends                       | `ocode session wait [--timeout 600] <id>`              |
+| Ask a read-only side question                   | `ocode session ask --as codex <id> "<question>"`       |
+| Queue a message as an external agent            | `ocode session tell --as codex --yes <id> "<message>"` |
+| Stop the running turn                           | `ocode session stop --as codex --yes <id>`             |
+| Hold it after the current turn                  | `ocode session pause --as codex --yes <id>`            |
+| Release the hold                                | `ocode session resume --as codex --yes <id>`           |
 
 If you are ocode, use `--as ocode`. One listed session may be your own. Never target yourself.
 

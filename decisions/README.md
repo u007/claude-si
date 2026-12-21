@@ -6,11 +6,11 @@ SessionStart hook (`startup|clear|compact`, not `resume`) prints `rules.md` as s
 
 ## Levels
 
-| Level | When | Cost |
-| --- | --- | --- |
-| Just decide | Easy to undo, cheap to redo | No extra calls |
-| Quick pass | Easy to undo, but touches users or costs over about an hour to redo | No subagent |
-| Full council | Hard to undo, or changes scope, architecture or priorities | 3 seats in parallel, then the Chair unless the seats agree |
+| Level        | When                                                                | Cost                                                       |
+| ------------ | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Just decide  | Easy to undo, cheap to redo                                         | No extra calls                                             |
+| Quick pass   | Easy to undo, but touches users or costs over about an hour to redo | No subagent                                                |
+| Full council | Hard to undo, or changes scope, architecture or priorities          | 3 seats in parallel, then the Chair unless the seats agree |
 
 The agent confirms once with the user before irreversible or destructive actions, security changes and spending money.
 

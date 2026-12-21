@@ -46,6 +46,7 @@
 **Risk:** high — this characterizes untested behavior before replacement.
 
 **Files:**
+
 - Create: `okf/go.mod`
 - Create: `okf/testdata/perl-golden/README.md`
 - Create: `okf/testdata/perl-golden/<case>/input/docs/**`
@@ -57,6 +58,7 @@
 - Create: `okf/internal/okf/golden_test.go`
 
 **Interfaces:**
+
 - Produces: `RenderIndex(root string) ([]byte, error)` contract exercised by tests.
 - Produces: `RenderLog(root, action, docPath, summary string, now time.Time) ([]byte, error)` contract exercised by tests.
 - Produces: test helpers `materializeFixture(t *testing.T, name string, now time.Time) string`, `readExpected(t *testing.T, name, rel string) []byte`, `normalizeLocalDate(data []byte, now time.Time) []byte`, `readCaseArgs(t *testing.T, name string) []string`, `assertFile(t *testing.T, path string, want []byte)`, and `assertExpectedTree(t *testing.T, name, root string)`.
@@ -142,6 +144,7 @@ Expected: FAIL because `RenderIndex` and `RenderLog` do not exist.
 **Risk:** high — parsing, glob translation, and ordering have edge cases.
 
 **Files:**
+
 - Create: `okf/internal/okf/frontmatter.go`
 - Create: `okf/internal/okf/bundle.go`
 - Create: `okf/internal/okf/index.go`
@@ -153,6 +156,7 @@ Expected: FAIL because `RenderIndex` and `RenderLog` do not exist.
 - Test: `okf/internal/okf/remind_test.go`
 
 **Interfaces:**
+
 - Produces: `type Bundle struct { Root string; Version string }`.
 - Produces: `func LoadBundle(root string) (*Bundle, error)`.
 - Produces: `func parseFrontmatter(raw []byte) (map[string]string, bool)`.
@@ -234,6 +238,7 @@ Expected: PASS, including all golden index and log cases.
 **Risk:** high — concurrency, persistence, Windows APIs, and public command behavior.
 
 **Files:**
+
 - Create: `okf/internal/filelock/lock.go`
 - Create: `okf/internal/filelock/atomic.go`
 - Create: `okf/internal/filelock/lock_unix.go`
@@ -249,6 +254,7 @@ Expected: PASS, including all golden index and log cases.
 - Test: `okf/internal/okf/cli_test.go`
 
 **Interfaces:**
+
 - Produces: `func WithFileLock(path string, timeout time.Duration, fn func() error) error`.
 - Produces: platform functions `tryLockFile(*os.File) error` and `unlockFile(*os.File) error`.
 - Produces: `func WriteFileAtomic(target string, data []byte) error`.
@@ -396,6 +402,7 @@ Expected: PASS.
 **Risk:** high — shell/batch parsing, architecture selection, quoting, and release artifacts.
 
 **Files:**
+
 - Create: `.gitattributes`
 - Create: `okf/scripts/okf.cmd`
 - Create: `okf/scripts/build.sh`
@@ -408,6 +415,7 @@ Expected: PASS.
 - Create: `okf/bin/windows/arm64/okf.exe`
 
 **Interfaces:**
+
 - Consumes: compiled `cmd/okf` binary.
 - Produces: `okf/scripts/okf.cmd` with identical CLI behavior on every host.
 - Produces: `okf/scripts/build.sh` with no flags or optional behavior.
@@ -489,9 +497,11 @@ Expected: PASS on the host platform.
 **Risk:** standard — new build and release validation workflow.
 
 **Files:**
+
 - Create: `.github/workflows/okf.yml`
 
 **Interfaces:**
+
 - Consumes: Go tests, launcher tests, build script, committed binaries, and plugin manifest.
 - Produces: six native test jobs, one reproducibility job, and one plugin-validation job.
 
@@ -537,6 +547,7 @@ Expected: PASS with no findings.
 **Risk:** high — public plugin behavior, documentation, version identity, and script removal.
 
 **Files:**
+
 - Modify: `okf/hooks/hooks.json`
 - Modify: `okf/skills/okf/SKILL.md`
 - Modify: `okf/agents/context-writer.md`
@@ -549,6 +560,7 @@ Expected: PASS with no findings.
 - Create: `tests/test_okf_plugin.py`
 
 **Interfaces:**
+
 - Consumes: launcher, binaries, CI, and golden-proven CLI.
 - Produces: OKF plugin version `0.3.0` with no Perl or POSIX-reminder runtime dependency.
 

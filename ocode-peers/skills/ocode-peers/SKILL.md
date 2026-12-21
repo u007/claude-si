@@ -11,16 +11,16 @@ Every live ocode process (TUI, `ocode serve`, desktop) answers on a local socket
 
 Run from the project directory. `<id>` takes a unique prefix of the session id.
 
-| Goal | Command |
-| --- | --- |
-| List sessions on this project and its worktrees | `ocode session ls` (`--json`, `--all` for every project) |
-| State, todo, goal, last reply, touched files | `ocode session info <id>` |
-| Block until its turn ends | `ocode session wait [--timeout 600] <id>` |
-| Ask a read-only side question | `ocode session ask --as claude-code <id> "<question>"` |
-| Queue a message as an external agent | `ocode session tell --as claude-code --yes <id> "<message>"` |
-| Stop the running turn | `ocode session stop --as claude-code --yes <id>` |
-| Hold it after the current turn | `ocode session pause --as claude-code --yes <id>` |
-| Release the hold | `ocode session resume --as claude-code --yes <id>` |
+| Goal                                                 | Command                                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| List sessions on this project and its worktrees      | `ocode session ls` (`--json`, `--all` for every project)                              |
+| State, todo, goal, last reply, touched files         | `ocode session info <id>`                                                             |
+| Block until its turn ends                            | `ocode session wait [--timeout 600] <id>`                                             |
+| Ask a read-only side question                        | `ocode session ask --as claude-code <id> "<question>"`                                |
+| Queue a message as an external agent                 | `ocode session tell --as claude-code --yes <id> "<message>"`                          |
+| Stop the running turn                                | `ocode session stop --as claude-code --yes <id>`                                      |
+| Hold it after the current turn                       | `ocode session pause --as claude-code --yes <id>`                                     |
+| Release the hold                                     | `ocode session resume --as claude-code --yes <id>`                                    |
 | Run one browser action on a tab of its project strip | `ocode session browser --as claude-code --yes <id> <tab_id> <action> [key=value ...]` |
 
 Use `--as ocode` when you are ocode. If you are ocode, one listed session may be your own. Never target yourself.

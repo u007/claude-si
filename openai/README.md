@@ -4,14 +4,14 @@ OpenAI/ChatGPT/Codex plugin packages for this repository. The Claude Code plugin
 
 ## Packages
 
-| Package | Skills | Public status | Runtime dependency |
-| --- | --- | --- | --- |
-| `engineering-rules` | `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `migration-guard` | Candidate: skills-only | None |
-| `decisions` | `decide` plus `references/` | Candidate: skills-only | None |
-| `review` | `review-changes`, `finish-check` | Candidate pending verification | POSIX shell for `finish-check.sh` |
-| `agentkit` | none (remote MCP) | Candidate pending server work | `closify.my` MCP endpoint |
-| `ocode-peers` | `ocode-peers` | Local/Codex only | Local `ocode` CLI |
-| `okf` | `okf` | Deferred: desktop-only path | Bundled Go binaries |
+| Package             | Skills                                                                                                                             | Public status                  | Runtime dependency                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------------------------------- |
+| `engineering-rules` | `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `migration-guard` | Candidate: skills-only         | None                              |
+| `decisions`         | `decide` plus `references/`                                                                                                        | Candidate: skills-only         | None                              |
+| `review`            | `review-changes`, `finish-check`                                                                                                   | Candidate pending verification | POSIX shell for `finish-check.sh` |
+| `agentkit`          | none (remote MCP)                                                                                                                  | Candidate pending server work  | `closify.my` MCP endpoint         |
+| `ocode-peers`       | `ocode-peers`                                                                                                                      | Local/Codex only               | Local `ocode` CLI                 |
+| `okf`               | `okf`                                                                                                                              | Deferred: desktop-only path    | Bundled Go binaries               |
 
 The repository marketplace is `.agents/plugins/marketplace.json` (`name: si-plugins`, display `claude-si`).
 

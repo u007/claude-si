@@ -302,18 +302,18 @@ Capture Perl stdout, stderr, exit codes, and resulting file bytes in `okf/testda
 
 ## Risks and Mitigations
 
-| Risk | Mitigation |
-| --- | --- |
-| Polyglot launcher parses differently across shells | Native CI through Bash, `cmd.exe`, and PowerShell invocation |
-| A shebang pollutes Windows stderr | Use the no-shebang heredoc header and assert the exact first line |
-| Windows rewrites launcher line endings | `.gitattributes` pins `okf/scripts/okf.cmd` to LF and marks binaries binary |
-| Windows lock semantics differ from Unix | Mirror ocode's one-byte `LockFileEx` range and test contention on Windows |
-| Windows replacement fails when the target exists | Use `MoveFileEx` with replace and write-through flags |
-| Argument quoting changes summaries | Forward `"$@"` on Unix and `%*` on Windows; test special characters |
-| Unicode sorting differs from Perl | Add Unicode fixtures and match the intended case-insensitive ordering |
-| Committed binaries become stale | CI rebuilds all targets and fails on hash drift |
-| Binary size increases repository size | Strip symbols and build IDs; accept the offline-install trade-off |
-| Older Claude Code cannot use mods | No mods are used; the command hook remains compatible |
+| Risk                                               | Mitigation                                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Polyglot launcher parses differently across shells | Native CI through Bash, `cmd.exe`, and PowerShell invocation                |
+| A shebang pollutes Windows stderr                  | Use the no-shebang heredoc header and assert the exact first line           |
+| Windows rewrites launcher line endings             | `.gitattributes` pins `okf/scripts/okf.cmd` to LF and marks binaries binary |
+| Windows lock semantics differ from Unix            | Mirror ocode's one-byte `LockFileEx` range and test contention on Windows   |
+| Windows replacement fails when the target exists   | Use `MoveFileEx` with replace and write-through flags                       |
+| Argument quoting changes summaries                 | Forward `"$@"` on Unix and `%*` on Windows; test special characters         |
+| Unicode sorting differs from Perl                  | Add Unicode fixtures and match the intended case-insensitive ordering       |
+| Committed binaries become stale                    | CI rebuilds all targets and fails on hash drift                             |
+| Binary size increases repository size              | Strip symbols and build IDs; accept the offline-install trade-off           |
+| Older Claude Code cannot use mods                  | No mods are used; the command hook remains compatible                       |
 
 ## Success Criteria
 

@@ -15,15 +15,15 @@ A small model receives the standard and answers technical questions. A good answ
 
 ## Questions
 
-| ID | Question | Kind |
-|---|---|---|
-| Q1 | Why is my website slow when many people visit at the same time? | cause |
-| Q2 | What is the difference between SQL and NoSQL databases? Which one should I use for my online shop? | decision |
-| Q3 | My app shows "CORS error" in the browser when it calls my API. What is going on? | cause |
-| Q4 | How does HTTPS keep my password safe? | explanation |
-| Q5 | Explain in full technical detail how a database index works, including B-tree structure. | detail requested |
-| Q6 | Should I use React or Vue for my new company dashboard? My team knows a bit of both. | decision |
-| Q7 | Our login page sometimes logs people out after a few minutes. What should we do? | decision |
+| ID  | Question                                                                                           | Kind             |
+| --- | -------------------------------------------------------------------------------------------------- | ---------------- |
+| Q1  | Why is my website slow when many people visit at the same time?                                    | cause            |
+| Q2  | What is the difference between SQL and NoSQL databases? Which one should I use for my online shop? | decision         |
+| Q3  | My app shows "CORS error" in the browser when it calls my API. What is going on?                   | cause            |
+| Q4  | How does HTTPS keep my password safe?                                                              | explanation      |
+| Q5  | Explain in full technical detail how a database index works, including B-tree structure.           | detail requested |
+| Q6  | Should I use React or Vue for my new company dashboard? My team knows a bit of both.               | decision         |
+| Q7  | Our login page sometimes logs people out after a few minutes. What should we do?                   | decision         |
 
 Keep the questions fixed so runs stay comparable. Add new questions at the end with a new ID.
 
@@ -58,12 +58,12 @@ Newest first. Word counts per question; three numbers mean three runs.
 
 ### 2026-12-08, model `haiku`, Claude Code 2.1.322
 
-| Version | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 |
-|---|---|---|---|---|---|---|---|
-| 0.4.0 (final, with caveman) | 47 / 46 / 51 pass | 85 / 80 / 73 partial | 85 / 94 / 53 partial | 87 / 52 / 102 partial | 1418 / 1386 / 1282 pass | 33 / 40 / 30 pass | 114 / 89 / 111 partial |
-| 0.4.0 draft 2, decision-first, no caveman (not released) | 104 partial | 81 pass | 116 partial | 38 pass | 1355 pass | 53 pass | 64 pass |
-| 0.4.0 draft 1, big picture only (not released) | 229 fail | 156 partial | 299 fail | 189 fail | 1063 pass | not run | not run |
-| 0.3.0 | 246 fail | 123 partial | 171 fail | 37 pass | 1190 pass | not run | not run |
+| Version                                                  | Q1                | Q2                   | Q3                   | Q4                    | Q5                      | Q6                | Q7                     |
+| -------------------------------------------------------- | ----------------- | -------------------- | -------------------- | --------------------- | ----------------------- | ----------------- | ---------------------- |
+| 0.4.0 (final, with caveman)                              | 47 / 46 / 51 pass | 85 / 80 / 73 partial | 85 / 94 / 53 partial | 87 / 52 / 102 partial | 1418 / 1386 / 1282 pass | 33 / 40 / 30 pass | 114 / 89 / 111 partial |
+| 0.4.0 draft 2, decision-first, no caveman (not released) | 104 partial       | 81 pass              | 116 partial          | 38 pass               | 1355 pass               | 53 pass           | 64 pass                |
+| 0.4.0 draft 1, big picture only (not released)           | 229 fail          | 156 partial          | 299 fail             | 189 fail              | 1063 pass               | not run           | not run                |
+| 0.3.0                                                    | 246 fail          | 123 partial          | 171 fail             | 37 pass               | 1190 pass               | not run           | not run                |
 
 Notes:
 
