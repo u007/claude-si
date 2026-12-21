@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: "Beta"
-description: 'Single quoted description'
+description: "Single quoted description"
 ---
 
 # Body

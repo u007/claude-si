@@ -66,13 +66,17 @@ deprecated_reason: why # only when deprecated
 `type` is required. A doc without this frontmatter is non-conforming: it stays in the bundle, gets listed under Unclassified, and should be annotated. Keep unknown frontmatter keys when you rewrite a doc.
 
 ## 4. Index (keep it in sync after every change)
+
 Never edit `docs/index.md` by hand. After each doc change, run the bundled launcher (`scripts/okf.cmd` in the plugin root, which is `<skill-base-dir>/../../` from this skill's base directory). It selects and starts the okf binary at `bin/<os>/<arch>/okf` (`okf.exe` on Windows) for your platform:
+
 ```
 "<skill-base-dir>/../../scripts/okf.cmd" docs index
 ```
+
 It takes the lock on `docs/.okf.lock`, regenerates `index.md` from every doc's frontmatter, and writes it atomically. If the command exits non-zero, report its error; do not fall back to hand edits.
 
 **`docs/index.md`** is regenerated, not hand-patched. Rebuild it from every doc's frontmatter:
+
 - Frontmatter holds only `okf_version: "0.1"` (preserve the existing value).
 - One `# <dir>` section per top-level directory, sorted by name. Root-level docs go under `# Concepts`.
 - Entries inside a section sorted by title, case-insensitive: `- [title](relative/path.md) - description`. Use the path as the title if the title is empty. Append ` (deprecated)` for deprecated docs.
@@ -80,16 +84,20 @@ It takes the lock on `docs/.okf.lock`, regenerates `index.md` from every doc's f
 - Write to a temp file and rename it over `index.md`, so a failed run leaves the old index intact.
 
 ## Deprecate and clean up
+
 - Deprecate, never delete, as the normal path: set `status: deprecated` and `deprecated_reason`, then run the launcher in `index` mode.
 - Cleanup deletes deprecated docs. List them with path and reason first and delete only after the user confirms. Then run the launcher in `index` mode.
 
 ## Exclusions
+
 Skipped as docs: `index.md`, legacy `log.md`, dot-files and dot-directories, non-`.md` files, `PLAN-*.md` and `*.OCODE.md`. `docs/.okfignore` adds patterns, one per line (blank lines and `#` comments skipped). A pattern matches the basename and the bundle-relative path, and a trailing `/` matches directories. Put non-bundle markdown that lives under `docs/` (eval output, generated reports, drafts) in `.okfignore`, or it is counted as bundle docs and pollutes search and counts.
 
 ## Concurrency
+
 Other writers (ocode, other sessions) may touch the bundle. They all take an exclusive lock on `docs/.okf.lock` (flock on Unix, LockFileEx on Windows). The launcher holds that lock while it regenerates the index, and it rebuilds the index from the files on disk, so a concurrent writer's doc is never lost from it. Run at most one `okf:context-writer` at a time.
 
 ## Init and audit
+
 - **Init** (only when asked, and only when no marker exists): refuse if `docs/index.md` exists without the marker. Otherwise annotate existing docs with frontmatter without changing their bodies, create `index.md` containing the marker, then run the launcher in `index` mode. If the marker already exists, run an audit instead of failing.
 - **Audit:** count conforming, non-conforming and deprecated docs. Stale docs (contradict current code) get fixed, not just reported: delegate the correction to `okf:context-writer`, which corrects or prunes the false parts and deprecates the doc when nothing in it still holds. Merge duplicates into the better doc and deprecate the other. Report orphans (not reachable from the index or never referenced) and broken anchors.
 
