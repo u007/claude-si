@@ -66,6 +66,32 @@ func TestRenderIndexDoesNotWriteIndex(t *testing.T) {
 	}
 }
 
+func TestRenderIndexSkipsLegacyLog(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "index.md"), []byte("---\nokf_version: 0.1\n---\n"))
+	writeTestFile(t, filepath.Join(root, "alpha.md"), []byte("---\ntitle: Alpha\n---\n"))
+	logBefore := []byte("# Directory Update Log\n\n## 2026-11-24\n\n* **Creation**: old ([alpha.md](/alpha.md))\n")
+	writeTestFile(t, filepath.Join(root, "log.md"), logBefore)
+
+	got, err := RenderIndex(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "[Alpha](alpha.md)") {
+		t.Fatalf("index missing doc:\n%s", got)
+	}
+	if strings.Contains(string(got), "log.md") || strings.Contains(string(got), "Directory Update Log") {
+		t.Fatalf("index includes legacy log:\n%s", got)
+	}
+	unchanged, err := os.ReadFile(filepath.Join(root, "log.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(unchanged) != string(logBefore) {
+		t.Fatalf("legacy log changed:\n%s", unchanged)
+	}
+}
+
 func writeTestFile(t *testing.T, path string, data []byte) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {

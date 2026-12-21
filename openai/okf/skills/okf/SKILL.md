@@ -1,6 +1,6 @@
 ---
 name: okf
-description: "Work with an OKF (Open Knowledge Format) v0.1 knowledge bundle, a docs/ directory of markdown files with YAML frontmatter plus a marked index.md. Look up the bundle before starting work, update docs after durable knowledge is produced, deduplicate before writing, and regenerate index.md. Use at the start of any task in a repo whose docs/index.md contains okf_version, and whenever creating, auditing, or editing bundle docs."
+description: "Work with an OKF (Open Knowledge Format) v0.1 knowledge bundle, a docs/ directory of markdown files with YAML frontmatter plus a marked, generated index.md. Look up the bundle before starting work, update docs after durable knowledge is produced, deduplicate before writing, and keep index.md in sync. Use at the start of any task in a repo whose docs/index.md contains okf_version, and whenever creating, auditing, or editing bundle docs."
 ---
 
 <!-- hand-authored -->
@@ -33,7 +33,7 @@ Update the bundle only for durable knowledge produced by this task: a decision a
 
 1. **Deduplicate first.** Re-run the search for the doc's topic. If a doc already covers it, update that doc instead of creating a near-duplicate. If two existing docs overlap, merge the content into the better one and deprecate the other with a reason pointing at the survivor.
 2. Verify claims against the code or system before writing them down. **Prune while editing:** delete or rewrite every part of an existing doc the change makes false. A live doc keeps no stale section. Deprecate the whole doc only when nothing in it still holds.
-3. Write the doc (format below) at a bundle-relative path, one topic per doc. The path must stay inside `docs/` (no `..`, not absolute) and must not be `index.md`.
+3. Write the doc (format below) at a bundle-relative path, one topic per doc. The path must stay inside `docs/` (no `..`, not absolute) and must not be `index.md` or a legacy `log.md`.
 4. Set `timestamp` to now (RFC 3339) on create and on every content change.
 5. Write the doc, then run the update launcher once (step 4). It takes the lock and regenerates the index. After writing, run `git diff docs/` and `git status docs/` and confirm the doc body and the index entry match. Fix or revert before reporting done.
 
@@ -54,7 +54,7 @@ deprecated_reason: why # only when deprecated
 
 `type` is required. A doc without this frontmatter is non-conforming: it stays in the bundle, gets listed under Unclassified, and should be annotated. Keep unknown frontmatter keys when you rewrite a doc.
 
-## 4. Index (regenerate after every change)
+## 4. Index (keep it in sync after every change)
 
 Never edit `docs/index.md` by hand. Run from the project root, using the absolute path to this skill's `scripts/okf.cmd`. The launcher lives in the installed plugin, not in the project; the host reports the skill directory when it loads this skill, so substitute that path below. The launcher selects `bin/<os>/<arch>/okf` (`okf.exe` on Windows) from its own location, so the binary is found even when the project is elsewhere.
 
@@ -70,7 +70,9 @@ Windows:
 "<skill-dir>\scripts\okf.cmd" docs index
 ```
 
-It takes the lock on `docs/.okf.lock` and regenerates `index.md` from every doc's frontmatter. If the command exits non-zero, report its error; do not fall back to hand edits.
+It takes the lock on `docs/.okf.lock`, regenerates `index.md` from every doc's frontmatter, and writes it atomically. If the command exits non-zero, report its error; do not fall back to hand edits.
+
+**`docs/index.md`** is regenerated, not hand-patched. Rebuild it from every doc's frontmatter:
 
 - Frontmatter holds only `okf_version: "0.1"` (preserve the existing value).
 - One `# <dir>` section per top-level directory, sorted by name. Root-level docs go under `# Concepts`.
@@ -80,12 +82,12 @@ It takes the lock on `docs/.okf.lock` and regenerates `index.md` from every doc'
 
 ## Deprecate and clean up
 
-- Deprecate, never delete, as the normal path: set `status: deprecated` and `deprecated_reason`, then regenerate the index.
-- Cleanup deletes deprecated docs. List them with path and reason first and delete only after the user confirms. Then regenerate the index.
+- Deprecate, never delete, as the normal path: set `status: deprecated` and `deprecated_reason`, then run the launcher in `index` mode.
+- Cleanup deletes deprecated docs. List them with path and reason first and delete only after the user confirms. Then run the launcher in `index` mode.
 
 ## Exclusions
 
-Skipped as docs: `index.md`, dot-files and dot-directories, non-`.md` files, `PLAN-*.md` and `*.OCODE.md`. `docs/.okfignore` adds patterns, one per line (blank lines and `#` comments skipped). A pattern matches the basename and the bundle-relative path, and a trailing `/` matches directories. Put non-bundle markdown that lives under `docs/` (eval output, generated reports, drafts) in `.okfignore`, or it is counted as bundle docs and pollutes search and counts.
+Skipped as docs: `index.md`, legacy `log.md`, dot-files and dot-directories, non-`.md` files, `PLAN-*.md` and `*.OCODE.md`. `docs/.okfignore` adds patterns, one per line (blank lines and `#` comments skipped). A pattern matches the basename and the bundle-relative path, and a trailing `/` matches directories. Put non-bundle markdown that lives under `docs/` (eval output, generated reports, drafts) in `.okfignore`, or it is counted as bundle docs and pollutes search and counts.
 
 ## Concurrency
 
@@ -93,7 +95,7 @@ Other writers (ocode, other sessions) may touch the bundle. They all take an exc
 
 ## Init and audit
 
-- **Init** (only when asked, and only when no marker exists): refuse if `docs/index.md` exists without the marker. Otherwise create `index.md` containing the marker, annotate existing docs with frontmatter without changing their bodies, then run the launcher in `index` mode. If the marker already exists, run an audit instead of failing.
+- **Init** (only when asked, and only when no marker exists): refuse if `docs/index.md` exists without the marker. Otherwise annotate existing docs with frontmatter without changing their bodies, create `index.md` containing the marker, then run the launcher in `index` mode. If the marker already exists, run an audit instead of failing.
 - **Audit:** count conforming, non-conforming and deprecated docs. Stale docs (contradict current code) get fixed, not just reported: correct or prune the false parts yourself and deprecate the doc when nothing in it still holds. Merge duplicates into the better doc and deprecate the other. Report orphans (not reachable from the index or never referenced) and broken anchors.
 
 ## Gotchas

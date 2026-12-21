@@ -8,14 +8,12 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestRunGolden(t *testing.T) {
-	now := time.Date(2026, 11, 25, 12, 0, 0, 0, time.Local)
 	for _, name := range []string{"index-mixed", "index-ignores"} {
 		t.Run(name, func(t *testing.T) {
-			root := filepath.Join(materializeFixture(t, name, now), "docs")
+			root := filepath.Join(materializeFixture(t, name), "docs")
 			args := append([]string{root}, readCaseArgs(t, name)...)
 			var stdout, stderr bytes.Buffer
 			code := run(args, &stdout, &stderr)
@@ -67,6 +65,7 @@ func TestRunUsageErrors(t *testing.T) {
 		{root},
 		{root, "unknown"},
 		{"remind", "extra"},
+		{root, "log", "Update", "alpha.md"},
 		{root, "log", "Update", "alpha.md", "Summary"},
 	}
 	for _, args := range cases {
@@ -75,6 +74,15 @@ func TestRunUsageErrors(t *testing.T) {
 		if code != 2 || !strings.Contains(stderr.String(), "usage:") {
 			t.Fatalf("args=%q code=%d stdout=%q stderr=%q", args, code, stdout.String(), stderr.String())
 		}
+	}
+}
+
+func TestRunIndexRuntimeError(t *testing.T) {
+	root := t.TempDir()
+	var stdout, stderr bytes.Buffer
+	code := run([]string{root, "index"}, &stdout, &stderr)
+	if code != 1 || !strings.Contains(stderr.String(), "cannot read") {
+		t.Fatalf("code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 }
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "okf",
-  "version": "0.1.1",
-  "description": "Work with an OKF knowledge bundle in docs/: look up before work, update after, prune stale sections, and regenerate the index.",
+  "version": "0.2.0",
+  "description": "Work with an OKF knowledge bundle in docs/: look up before work, update after, prune stale sections, and keep the index in sync.",
   "author": {
     "name": "si maintainers"
   },
@@ -12,7 +12,7 @@
       "interface": {
         "displayName": "OKF",
         "shortDescription": "Curated docs bundle workflow.",
-        "longDescription": "Bundle detection, lookup before work, durable-knowledge capture after work, deduplication, deprecation and index regeneration for an OKF v0.1 docs bundle. Bundles the cross-platform okf CLI.",
+        "longDescription": "Bundle detection, lookup before work, durable-knowledge capture after work, deduplication, deprecation and index synchronization for an OKF v0.1 docs bundle. Bundles the cross-platform okf CLI.",
         "developerName": "si maintainers",
         "category": "Productivity",
         "capabilities": ["Read", "Write"]
