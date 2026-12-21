@@ -1,14 +1,14 @@
 # jev-guard
 
-Claude Code plugin. PostToolUse hook port of ocode's inbound-content guardrail (`~/www/ocode/internal/agent/content_guard_typesafe.go`), judged by TypeSafe Jev (`POST https://api.typesafe.ai/v1/systemone`, model `jev-latest`).
+Claude Code plugin. PostToolUse hook port of ocode's inbound-content guardrail (`~/www/ocode/internal/agent/content_guard_typesafe.go`), judged by TypeSafe Jev (`POST https://api.typesafe.ai/v1/systemone`, model `jev-1.16.0`, pinned; never `jev-latest`).
 
 - **Scans:** WebFetch, WebSearch, every `mcp__*` tool, and Bash only when it runs a network binary (curl, wget, nc, ncat, http, https, ftp, sftp) against a non-loopback host. Local Bash/Read output is never scanned.
 - **Flagged:** result replaced via `updatedToolOutput` with a withheld notice, plus `decision: block` and `additionalContext` as a backstop. Claude Code hooks cannot ask the user post-tool, so there is no approve dialog (ocode asks; this denies).
-- **Unvetted** (no `TYPESAFE_API_KEY`, judge error/timeout): result delivered, but the model is told it is unvetted.
-- **Withheld, not scanned clean:** a clean verdict below 0.6 confidence is withheld like a flag, with a notice that says it could not be confirmed clean.
-- **Oversize** (over 32 chunks of 6000 chars): the first 32 chunks are scanned and only that prefix is delivered, with a truncation note. A flag in the prefix withholds the result.
+- **Unvetted** (no `TYPESAFE_API_KEY`, judge error/timeout, or a clean verdict below 0.6 confidence): result delivered, but the model is told it is unvetted and why. Only an explicit `flagged` verdict withholds a result.
+- **Oversize** (over 32 chunks of 6000 chars): the first 32 chunks are scanned and only that prefix is delivered, with a truncation note. If the scanned part could not be fully vetted, the note says why. A flag in the prefix withholds the result.
+- **Page text only:** WebFetch is judged on its `result` text, not `url` or `codeText`. WebSearch is judged on every string in the response except its `query` and each result's `tool_use_id`, so snippets and unknown fields are judged too. Other tools are judged on every string in the response.
 - **Redirects:** WebFetch's own `REDIRECT DETECTED` notice (3xx, written by Claude Code) is not scanned; the model is told it is unverified. The follow-up fetch is scanned normally.
-- **Unverified:** the `tool_response` shape for WebFetch/WebSearch/MCP. The replacement mirrors the original's type; check with a real flagged result.
+- **Unverified:** the `tool_response` shape for WebFetch/WebSearch/MCP. For WebFetch the withheld notice replaces `result` and keeps the other keys. For WebSearch the notice lands in `query` and the `results` list passes through unchanged, so a flagged or truncated WebSearch result is not withheld. This is a known gap, not yet fixed. MCP uses the generic replacement; check it with a real flagged result.
 
 ## Setup
 
@@ -20,6 +20,7 @@ Claude Code plugin. PostToolUse hook port of ocode's inbound-content guardrail (
    ```
 
    Keep the real key out of the repo. `.env.example` holds only a placeholder.
+
 3. **Open a new terminal** so the profile is loaded. Confirm it is set:
 
    ```sh

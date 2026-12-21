@@ -1,6 +1,6 @@
 # TODO
 
-Open work that blocks or follows the OpenAI/ChatGPT plugin packages. Claude Code plugins are unaffected.
+Open work. Entries concern the OpenAI/ChatGPT plugin packages unless they name a Claude Code plugin.
 
 - [ ] **AgentKit UserInfo endpoint.** Add a UserInfo endpoint at `closify.my` returning `email` and `email_verified: true`, and enable the `openid` and `email` scopes. Public OAuth review requires it. Work is in the private AgentKit repository.
 - [ ] **AgentKit domain challenge.** Serve the portal's challenge token at `https://closify.my/.well-known/openai-apps-challenge`. Submission cannot complete without it.
@@ -11,3 +11,4 @@ Open work that blocks or follows the OpenAI/ChatGPT plugin packages. Claude Code
 - [ ] **`ocode-peers` go/no-go.** Remove or formally declare the local `ocode` dependency before any public submission. Until then the package is local/Codex only.
 - [ ] **`review` bundled script.** Confirm the public review accepts a skills-only package that invokes a bundled POSIX script (`finish-check`). Until then, treat `review` as unverified.
 - [ ] **Claude validator.** Run `claude plugin validate .` where the Claude CLI is installed. It was absent during this change, so the Claude marketplace was not re-validated; the Python suites passed.
+- [ ] **`jev-guard` withheld WebSearch.** `replacement_for` replaces only top-level strings, so a flagged or truncated WebSearch result keeps its `results` list and still reaches the model. MCP dict responses with nested values have the same shape risk. Affects Claude Code only.

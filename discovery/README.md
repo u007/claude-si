@@ -41,7 +41,7 @@ Candidates are chosen locally by word overlap with the prompt and chat: title hi
 
 ## Judge
 
-One `noul` question per candidate, in one request, with the model pinned to `jev-1.14.0`. A candidate is relevant when its noul is at least 0.5. The rubric is ocode's discovery rubric: yes when a doc is even slightly relevant, no only for a different scope. A missing or invalid answer is not a score: that doc is recommended unjudged, labelled as such.
+One `noul` question per candidate, in one request, with the model pinned to `jev-1.16.0` (ocode's default judge model; never `latest`). A candidate is relevant when its noul is at least 0.5. The rubric is ocode's discovery rubric: yes when a doc is even slightly relevant, no only for a different scope. A missing or invalid answer is not a score: that doc is recommended unjudged, labelled as such.
 
 ## State
 

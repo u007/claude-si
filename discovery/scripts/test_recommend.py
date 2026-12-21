@@ -281,7 +281,7 @@ class Request(Base):
         self.write_index()
         calls = []
         self.run_recommend(post=stub_post(calls=calls))
-        self.assertEqual(calls[0]["payload"]["model"], "jev-1.14.0")
+        self.assertEqual(calls[0]["payload"]["model"], "jev-1.16.0")
 
     def test_transcript_not_created_yet_judges_the_prompt_alone(self):
         self.write_index()

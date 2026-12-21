@@ -67,12 +67,12 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 
 - `hooks/hooks.json` registers one PostToolUse hook, matching `WebFetch|WebSearch|Bash|mcp__.*`, that runs `scripts/content_guard.py`.
 - `source_for()` decides what gets scanned. Bash is scanned only when the command invokes a network binary (`curl`, `wget`, `nc`, ...) against a non-loopback host. Local Bash and Read output is never scanned.
-- The result text is split into 6000-char chunks (first 32 scanned; a larger result is truncated to the scanned prefix), and the chunks are judged in parallel against the TypeSafe Jev API.
+- The result text is split into 6000-char chunks (first 32 scanned; a larger result is truncated to the scanned prefix), and the chunks are judged in parallel against the TypeSafe Jev API (model pinned to `jev-1.16.0`). Only page text is judged: WebFetch's `result`, and for WebSearch every string except `query` and each result's `tool_use_id`.
 - Three outcomes:
   - **Redirect:** WebFetch's own 3xx `REDIRECT DETECTED` notice is skipped (the judge flags its "use WebFetch again" wording as tool coercion); the model is told it is unverified.
   - **Truncated:** more than 32 chunks; only the scanned prefix is delivered, with a note.
-  - **Flagged** (also a clean verdict below 0.6 confidence, with a distinct notice): `decision: block` plus `updatedToolOutput` with the same response shape and a withheld notice.
-  - **Unvetted** (no `TYPESAFE_API_KEY`, or judge error or timeout): the result is delivered, and the model is told it is unvetted. Failures are never silent.
+  - **Flagged:** `decision: block` plus `updatedToolOutput` with the same response shape and a withheld notice.
+  - **Unvetted** (no `TYPESAFE_API_KEY`, judge error or timeout, or a clean verdict below 0.6 confidence; decided by the user because the hook cannot ask): the result is delivered, and the model is told it is unvetted. Failures are never silent.
   - **Clean:** no output.
 - `TYPESAFE_API_KEY` is read from the environment only. `.env.example` holds a placeholder. Never add a real key to the repo.
 
@@ -85,10 +85,10 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 ### okf: knowledge bundle CLI
 
 - Go CLI in `okf/cmd/okf` and `okf/internal/okf`, built by `okf/scripts/build.sh` into `okf/bin/<os>/<arch>/okf[.exe]` (six targets, `CGO_ENABLED=0`). `bin/` must be committed before release, because installs do not build.
-- `okf/scripts/okf.cmd` is a polyglot launcher (`sh` on Unix, `cmd` on Windows) that picks the binary. `hooks/hooks.json` (SessionStart, `startup` only) runs `"${CLAUDE_PLUGIN_ROOT}/scripts/okf.cmd" remind`. The skill and `context-writer` call `docs log` and `docs index` through the launcher at `<skill-base-dir>/../../scripts/okf.cmd`.
+- `okf/scripts/okf.cmd` is a polyglot launcher (`sh` on Unix, `cmd` on Windows) that picks the binary. `hooks/hooks.json` (SessionStart, `startup` only) runs `"${CLAUDE_PLUGIN_ROOT}/scripts/okf.cmd" remind`. The skill and `context-writer` call `docs index` through the launcher at `<skill-base-dir>/../../scripts/okf.cmd`.
 - `remind` reads no stdin. A missing or unmarked `docs/index.md` is silent. An unreadable `index.md` or `docs` exits 1 with a message, where the old shell hook exited 0 silently. CRLF files are accepted, which the old awk rejected. Like the awk, `okf_version:` must start at column 0. When a bundle is found it prints `ReminderText`, then a second line with the absolute okf binary path and the absolute launcher path, both resolved from `os.Executable()` (four directories up for the launcher). The model cannot read `${CLAUDE_PLUGIN_ROOT}` from hook output, so these must be absolute. Keep `ReminderText` in step with `scripts/okf-reminder.sh`: `remind_test.go` reads that file, so do not delete it. The shell reference keeps only the first line; `pathsFromExecutable` and `cli_test.go` cover the second.
 - `okf` ships no prompt hook. Docs discovery lives in the `discovery` plugin.
-- Writes take an exclusive lock on `docs/.okf.lock` (flock on Unix, LockFileEx on Windows), then replace `log.md` and `index.md` atomically.
+- Writes take an exclusive lock on `docs/.okf.lock` (flock on Unix, LockFileEx on Windows), then replace `index.md` atomically.
 - `skills/okf/scripts/okf-update.pl` is no longer called. Only the golden fixtures in `okf/testdata/perl-golden` trace back to it (captured at commit `f74ffe0`; regenerate only with Perl on that commit). No test runs the script.
 
 ### Rule-pack plugins: communication-style, working-principles, code-quality, git-safety, frontend-standards, lean-changes
@@ -110,7 +110,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 
 - `scripts/recommend.py` is the UserPromptSubmit hook (`hooks/hooks.json`, timeout 15). Python stdlib only, like `jev-guard`. Installing the plugin is the opt-in; there is no flag.
 - It runs only when `docs/index.md` has an `okf_version` marker at column 0 inside the frontmatter. Otherwise it is silent.
-- Candidates are lexically prefiltered from the index entries (title 3, description 2, capped at 30 by a `shortcut:` comment). One `/systemone` request holds one `noul` question per candidate, with the model pinned to `jev-1.14.0` (ocode's catalog: `jev-latest`, `jev-1.14.0`, `jev-1.13.0`; never use `latest`). A candidate is relevant when its noul is at least 0.5 (`NOUL_FLOOR`, matching ocode's `relevanceJudgeMinConfidenceDefault`). A missing, non-`noul`, bool or out-of-range answer is not a score: that candidate is recommended unjudged.
+- Candidates are lexically prefiltered from the index entries (title 3, description 2, capped at 30 by a `shortcut:` comment). One `/systemone` request holds one `noul` question per candidate, with the model pinned to `jev-1.16.0` (ocode's default judge model; never use `latest`). A candidate is relevant when its noul is at least 0.5 (`NOUL_FLOOR`, matching ocode's `relevanceJudgeMinConfidenceDefault`). A missing, non-`noul`, bool or out-of-range answer is not a score: that candidate is recommended unjudged.
 - The transcript is read from its tail in binary: 256 KiB, doubling until it holds 4000 characters of conversation, up to 8 MiB (`TRANSCRIPT_MAX_BYTES`). Only `user` and `assistant` records are decoded further, so other record types with other `message` shapes never fail the read. `tool_use`, `tool_result` and `thinking` blocks are excluded. So is harness-injected text: records flagged `isMeta`, `isCompactSummary` or `isVisibleInTranscriptOnly`, and text blocks that start with a `HARNESS_TEXT` tag. A transcript file that does not exist yet is normal (first prompt of a new session): the prompt is judged alone, with a stderr line, not a notice.
 - Dedupe is per session in `tempfile.gettempdir()/discovery-recommend-<uid>/<sanitized session_id>.json`, written through a temp file and `os.replace`. The directory must be owned by the current user with mode 0700 (`ensure_private_dir`), because a shared temp path can be pre-created by another local user.
 - Index titles and summaries are capped and made single-line, and output titles are JSON-quoted. Entry paths must match `PATH_SHAPE` (plain ASCII `.md` slug) and resolve inside `docs/`, or they are dropped before ranking (`entry_is_safe`). Paths are printed unquoted, so the allowlist is what keeps them safe.

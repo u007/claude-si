@@ -21,8 +21,8 @@ import urllib.request
 from pathlib import Path
 
 BASE_URL = "https://api.typesafe.ai/v1"
-# Pinned. ocode's catalog lists jev-latest, jev-1.14.0 and jev-1.13.0; never use latest.
-MODEL = "jev-1.14.0"
+# Pinned: matches ocode's default judge model jev-1.16.0; never use latest.
+MODEL = "jev-1.16.0"
 TIMEOUT_S = 8
 RESPONSE_LIMIT = 1 << 20
 NOUL_FLOOR = 0.5
