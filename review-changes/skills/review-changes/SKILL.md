@@ -214,6 +214,7 @@ Dev runs and unit tests hide a class of bugs that appear only in production: bro
 Severity: a gotcha that leaks a secret or server-only code, bypasses authorization, breaks a deploy or rollout, or corrupts data in production → Critical. One that fails only under real load, outside dev, or on edge input → Important.
 
 **Server vs client boundary**
+
 - Server-only modules reaching a browser bundle: Node built-ins (`fs`, `child_process`, `path`, Node `crypto`), DB or SDK clients, secret-bearing config. Trace the import graph from the client entry, through shared utilities and barrel files.
 - Secrets or server-only env vars read in client code. In many bundlers an unprefixed variable is `undefined` in production (silent failure), and a public-prefixed one is inlined into the bundle (leak). Check which env accessor each side uses.
 - Browser globals (`window`, `document`, `localStorage`, `navigator`, `matchMedia`) touched during render or module load in code that SSR or a server build evaluates → crash or hydration mismatch. Guard them or move them into effects.
@@ -224,6 +225,7 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Cross-origin and proxy: cookie `SameSite`/`Secure`, `credentials`, CORS origins and allowed headers, preflight triggered by custom headers. A dev proxy (Vite, webpack) makes requests same-origin, so these break only in production. Also: hard-coded `localhost` or `/` base paths, absolute URLs built from the request host behind a proxy, WebSocket or SSE upgrade headers or buffering dropped by a proxy, proxy timeouts shorter than a long-lived stream.
 
 **Build vs dev**
+
 - Dev-only behavior: StrictMode double-invoked effects expose non-idempotent effects only in dev, `NODE_ENV` or `import.meta.env.DEV` branches, dev-only middleware, mocks, or CORS.
 - Values baked in at build time (`import.meta.env`, `go:embed`, build tags, generated snapshots) that differ per environment → stale or missing in production.
 - Minification and tree shaking: string-keyed lookup of identifiers, `Function.name` or reflection on names, side-effect imports dropped as unused.
@@ -231,6 +233,7 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Tests that cannot see the bug: jsdom instead of a real browser, a mocked proxy or bundler, a fake env. If the only coverage is such a test, say so in the finding.
 
 **Deploy and rollout**
+
 - Mixed versions: during a rolling deploy old and new servers and clients run together. Schema, API, event, and cache-key changes must work in both directions (old client against new server, new client against old server). Expand then contract; additive fields only.
 - Migrations: DDL that locks a large table (index without a concurrent build, `NOT NULL` added without default or backfill, type change that rewrites the table); destructive drop before the last reader is gone; migrations that depend on app code; non-idempotent re-runs; an already-applied migration edited in place.
 - Persisted state from older versions: saved sessions, cache entries, local storage, queued jobs, enum values written by new code that old readers cannot parse.
@@ -238,6 +241,7 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Caching: CDN or browser caching `index.html` next to hashed assets, service worker caches, cache headers on API responses containing user data (must be `private` or `no-store`).
 
 **Scale and data**
+
 - Unbounded reads: no LIMIT or pagination, `SELECT *` on growing tables, load-all-then-filter in memory. Listings must be paginated.
 - N+1 queries and per-item external calls inside loops; new WHERE, ORDER BY, or JOIN columns without an index.
 - Time: `time.Now()` vs UTC storage, local-time comparisons, DST, server clock vs client clock for expiry.
@@ -248,6 +252,7 @@ Severity: a gotcha that leaks a secret or server-only code, bypasses authorizati
 - Logging: secrets, tokens, PII, or full request bodies logged; debug logging on a hot path.
 
 **Failure modes**
+
 - Errors swallowed or reported as success, so the user sees an empty state instead of an error.
 - Goroutines, async tasks, or event handlers without panic recovery → process crash or unhandled rejection in production.
 - A failing optional dependency that fails the whole request, or a failing required one that degrades silently. Follow the project's error-handling rule.
