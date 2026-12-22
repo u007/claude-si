@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A Claude Code plugin marketplace (`claude-si`) holding sixteen plugins (`context-status`, `jev-guard`, `okf`, `discovery`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
+A Claude Code plugin marketplace (`claude-si`) holding seventeen plugins (`context-status`, `jev-guard`, `okf`, `discovery`, `branch-indicator`, `communication-style`, `working-principles`, `code-quality`, `git-safety`, `frontend-standards`, `lean-changes`, `review-changes`, `swarm-loop`, `decisions`, `ocode-peers`, `migration-guard`, `agentkit`). The marketplace manifest is `.claude-plugin/marketplace.json`; each plugin has its own `.claude-plugin/plugin.json`. Plugin `source` paths in the marketplace are relative (`./context-status`, `./jev-guard`).
 
 ## Commands
 
@@ -124,6 +124,12 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - It is a skill (user decision), not a command. ocode loads it as `review-changes:review-changes`; a user or project skill named `review-changes` keeps the plain name.
 - Its lean checks (Phase 3, DRY section, Evidence Standard) state the review side of the `lean-changes` rules. When one changes, check the other.
 
+### swarm-loop: tracked todo and swarm verification loop
+
+- One skill, `skills/swarm-loop/SKILL.md`, no hooks or scripts. It plans the request into todo items with an acceptance checklist each, dispatches independent items as parallel sub-agents, records validation evidence in a ledger, then repeats fresh verification, fixer and caveat rounds until the exit gate passes.
+- Records: the progress ledger at `<project-root>/.superpowers/swarm/<task-slug>/progress.md` holds the canonical `## Todo` list (under ocode also mirrored through `todowrite`/`todoread`/`todo_update`), checklists, validation log, verification rounds, fix rounds and caveats; per-slice briefs and sub-agent reports live in its `briefs/` and `reports/` folders. Under ocode, `shared_notes`, `id`/`depends_on`, `todo_item` and `expected_output` are noted in the skill.
+- Canonical copy; moved here from the ocode repo (its `skills/swarm-todo-loop/SKILL.md` was removed).
+
 ### decisions: decision council
 
 - Same SessionStart hook as the rule packs (`cat rules.md`, matcher `startup|clear|compact`), so `tests/test_rule_plugins.py` covers it. `rules.md` is the short always-on rule; the full workflow is the `decisions:decide` skill.
@@ -159,7 +165,7 @@ Delete any `__pycache__` the test run leaves behind. It is gitignored, but do no
 - Six packages: `engineering-rules`, `decisions`, `review`, `agentkit`, `ocode-peers`, `okf`. The repo marketplace is `.agents/plugins/marketplace.json` (`name: si-plugins`, display `claude-si`).
 - `scripts/build_openai_plugins.py` derives the seven `engineering-rules` skills from the Claude rule files. It neutralizes provider wording, asserts no `claude` or `CLAUDE_PLUGIN_ROOT` remains, and `--check` fails on drift. Generated files are committed: installs copy the repo and never build.
 - Invariants: no `hooks/` or hooks key; no Claude product names in `plugin.json`, `mcp.json`, or `skills/**/*.md`; portable paths only; independent package versions starting at 0.1.0.
-- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `discovery` (UserPromptSubmit hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features).
+- Excluded: `jev-guard` (PostToolUse hook plus `TYPESAFE_API_KEY`), `discovery` (UserPromptSubmit hook plus `TYPESAFE_API_KEY`), `context-status` and `branch-indicator` (Claude statusline and hook features), `swarm-loop` (agent orchestration skill; no OpenAI package).
 - `tests/test_openai_plugins.py` validates generation drift, manifests, skills, the marketplace, no hooks, provider neutrality, `agentkit` MCP, `okf` binaries, and rule anchors.
 - `openai/review/skills/review-changes/` is a hand-maintained copy of `review-changes/skills/review-changes/`, not generated. The test checks its structure and frontmatter, not its content, so a change to either copy (SKILL.md or `references/review-checklist.md`) must be applied to the other by hand. The `openai/` package version is independent of the Claude plugin version.
 - Install and submission status: `openai/README.md`. External blockers: `TODO.md`.

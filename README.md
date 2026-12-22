@@ -16,6 +16,7 @@ Personal Claude Code plugin marketplace (`claude-si`).
 | `frontend-standards`  | `frontend-standards/`  | SessionStart: use the present UI library, semantic HTML, UX care.                                                                                                                                                  |
 | `lean-changes`        | `lean-changes/`        | SessionStart: smallest complete change, reuse existing helpers and libraries first, no unrequested abstractions.                                                                                                   |
 | `review-changes`      | `review-changes/`      | `review-changes` skill: deep review through the `code-reviewer` subagent, then issue-by-issue resolution.                                                                                                          |
+| `swarm-loop`          | `swarm-loop/`          | `swarm-loop` skill: tracked markdown todo list, parallel sub-agent swarm, checklist validation ledger, fresh verification and caveat-fix rounds.                                                                   |
 | `decisions`           | `decisions/`           | SessionStart: size the effort to the decision, user's wish first. Adds `decisions:decide` skill: Skeptic, Visionary, Operator seats plus a Chair, with a per-project profile, personas and decision log.           |
 | `ocode-peers`         | `ocode-peers/`         | SessionStart: lists live ocode sessions on this project and its worktrees. Adds the `ocode-peers` skill: ask them a read-only question, queue a message, wait, stop, pause or resume them through `ocode session`. |
 | `migration-guard`     | `migration-guard/`     | SessionStart: append-only migration rules. PreToolUse: blocks edits, renames and deletes of committed Drizzle/Prisma migrations, and asks before direct database changes (`db push`, write SQL through `psql`).    |
@@ -34,7 +35,7 @@ The repository is also an OpenAI/Codex plugin marketplace. The OpenAI packages l
 | `ocode-peers`       | `ocode-peers`                    | Local/Codex only               | Local `ocode` CLI                |
 | `okf`               | `okf`                            | Deferred: desktop-only path    | Bundled Go binaries              |
 
-`jev-guard`, `discovery`, `context-status` and `branch-indicator` stay Claude-only.
+`jev-guard`, `discovery`, `context-status`, `branch-indicator` and `swarm-loop` stay Claude-only.
 
 Install in Codex:
 
