@@ -4,3 +4,4 @@ __pycache__/
 .ocode/todo/
 .worktrees/
 .env
+/.velo/
