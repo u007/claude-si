@@ -102,7 +102,7 @@
     {
       "name": "swarm-loop",
       "source": "./swarm-loop",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Parallel sub-agent swarm loop over a tracked markdown todo list and progress ledger: record validation checklists, then repeat fresh verification and fixer sub-agents until every checklist item and caveat is verified or parked."
     }
   ]

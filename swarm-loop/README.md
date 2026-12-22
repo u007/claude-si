@@ -14,7 +14,7 @@ Flow:
 4. **Caveat/fix loop** — fixer sub-agents resolve open issues/caveats (overlapping files serialized) and fresh verifiers re-check changed slices; out-of-scope or user-decision caveats are parked with a ruling and reported.
 5. **Exit gate** — done only when no stop awaits the user, every item has validation evidence, every slice's latest verification is `CONFIRMED`, every issue/caveat is fixed-and-verified or parked, and no fix round is open.
 
-Guards: shared 5-round counter covering retry, verification and caveat rounds (2 retries and 1 split per item), `UNVERIFIED` for failed/cancelled agents, read-only fresh-eyes verifiers, sequential handling of overlapping files, and recorded rulings instead of silent guesses.
+Guards: shared 5-round counter covering retry, verification and caveat rounds (a parallel retry batch counts as one round; 2 retries and 1 split per item), `UNVERIFIED` for failed/cancelled agents, read-only fresh-eyes verifiers, sequential handling of overlapping files, and recorded rulings instead of silent guesses.
 
 Derived from superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills (MIT, Copyright 2025 Jesse Vincent).
 
